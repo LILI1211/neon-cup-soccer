@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Neon Cup Soccer — 90-Second Match</title>
+<title>Neon Cup Soccer — Azure Waves vs Crimson Blaze | Neon Dome</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -11,77 +11,181 @@
   h1 { font-size: 26px; letter-spacing: 2px; margin-bottom: 2px; }
   h1 .blue { color: #4da3ff; } h1 .red { color: #ff5a5a; }
   #sub { color: #9fd6ae; font-size: 13px; margin-bottom: 8px; }
-  #scorebar { display: flex; justify-content: center; align-items: center; gap: 18px;
-    background: #10291a; border: 2px solid #2c5a3c; border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; }
-  #scorebar .team { font-weight: bold; font-size: 20px; }
+  #scorebar { display: flex; justify-content: center; align-items: center; gap: 14px;
+    background: #10291a; border: 2px solid #2c5a3c; border-radius: 10px; padding: 8px 12px; margin-bottom: 6px; }
+  #scorebar .team { font-weight: bold; font-size: 19px; display: flex; align-items: center; gap: 7px; }
   #scorebar .team.blue { color: #4da3ff; } #scorebar .team.red { color: #ff5a5a; }
+  .badge { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+    border-radius: 50%; font-size: 11px; font-weight: bold; color: #fff; border: 2px solid #fff; }
+  .badge.blue { background: #1c5fd6; } .badge.red { background: #d61c1c; }
   #scorebar .score { font-size: 30px; font-weight: bold; background: #000; padding: 2px 16px; border-radius: 8px; }
-  #clock { font-size: 22px; font-weight: bold; background: #000; padding: 4px 12px; border-radius: 8px; }
+  #clock { font-size: 20px; font-weight: bold; background: #000; padding: 4px 12px; border-radius: 8px; white-space: nowrap; }
   #clock.low { color: #ffb020; }
+  #halfTag { font-size: 12px; font-weight: bold; color: #ffd94d; background: #000; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
   #msg { min-height: 24px; font-size: 16px; font-weight: bold; color: #ffd94d; margin-bottom: 6px; }
+  #sponsors { display: flex; justify-content: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  #sponsors span { font-size: 11px; font-weight: bold; letter-spacing: 1px; padding: 3px 10px; border-radius: 4px;
+    background: #12351f; border: 1px solid #2c5a3c; color: #cfe8d4; }
+  #sponsors span:nth-child(1){ color:#ffd94d; } #sponsors span:nth-child(2){ color:#7fd0ff; }
+  #sponsors span:nth-child(3){ color:#ff9d9d; } #sponsors span:nth-child(4){ color:#b9f6a5; }
+  #sponsors span:nth-child(5){ color:#e6c8ff; }
   canvas { background: #2e8b47; border: 3px solid #dfe8df; border-radius: 8px; display: block; margin: 0 auto; }
   #controls { margin-top: 8px; font-size: 13px; color: #bfe6c8; line-height: 1.7; }
   #controls b { color: #fff; }
   button { font-size: 15px; padding: 6px 18px; margin: 6px 4px 0; border-radius: 8px; border: none;
     background: #ffd94d; color: #20301f; font-weight: bold; cursor: pointer; }
   button:hover { background: #ffe680; }
-  #overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: none;
-    align-items: center; justify-content: center; flex-direction: column;
-    background: rgba(0,0,0,0.55); border-radius: 8px; }
-  #overlay h2 { font-size: 44px; margin-bottom: 8px; }
-  #overlay p { font-size: 20px; margin-bottom: 6px; }
+  button.opt { background: #1d4028; color: #cfe8d4; border: 2px solid #2c5a3c; font-size: 13px; padding: 6px 12px; margin: 3px; }
+  button.opt.sel { background: #ffd94d; color: #20301f; border-color: #ffd94d; }
   #stage { position: relative; width: 960px; max-width: 96vw; margin: 0 auto; }
   canvas { width: 100%; height: auto; }
+  #overlay, #menuOverlay, #halfOverlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: none;
+    align-items: center; justify-content: center; flex-direction: column;
+    background: rgba(0,0,0,0.62); border-radius: 8px; z-index: 5; padding: 12px; }
+  #menuOverlay { display: flex; background: rgba(4, 20, 10, 0.88); }
+  #overlay h2, #halfOverlay h2 { font-size: 40px; margin-bottom: 8px; }
+  #menuOverlay h2 { font-size: 34px; margin-bottom: 2px; color: #ffd94d; }
+  #menuOverlay h3 { font-size: 15px; color: #9fd6ae; margin: 10px 0 2px; letter-spacing: 1px; }
+  #menuOverlay .optrow { margin-bottom: 2px; }
+  #menuOverlay .teams-line { font-size: 18px; font-weight: bold; margin: 6px 0; }
+  #menuOverlay .stadium { font-size: 13px; color: #bfe6c8; }
+  #overlay p, #halfOverlay p { font-size: 19px; margin-bottom: 6px; }
+  #ovStats, #halfStats { font-size: 15px; line-height: 1.8; background: rgba(0,0,0,0.45);
+    border: 1px solid #2c5a3c; border-radius: 8px; padding: 10px 22px; margin: 8px 0; text-align: left; }
+  #ovStats b, #halfStats b { color: #ffd94d; }
+  #goalBanner { position: absolute; left: 0; right: 0; top: 34%; display: none; z-index: 6;
+    text-align: center; pointer-events: none; }
+  #goalBanner .big { font-size: 74px; font-weight: bold; color: #ffd94d; letter-spacing: 6px;
+    text-shadow: 0 0 24px rgba(255,217,77,0.9), 0 4px 0 #7a5b00; }
+  #goalBanner .scorer { font-size: 22px; font-weight: bold; background: rgba(0,0,0,0.65);
+    display: inline-block; padding: 6px 18px; border-radius: 8px; margin-top: 4px; }
+  #ticker { margin-top: 6px; background: #0a1f12; border: 1px solid #2c5a3c; border-radius: 6px;
+    font-size: 14px; color: #d8f0dd; padding: 6px 10px; text-align: left; min-height: 30px; }
+  #ticker b { color: #ffd94d; }
+  #radar { position: absolute; right: 10px; bottom: 10px; width: 170px; height: 106px;
+    border: 2px solid rgba(255,255,255,0.7); border-radius: 6px; background: rgba(0,40,16,0.85); z-index: 4; }
+  #penPanel { position: absolute; left: 50%; transform: translateX(-50%); top: 8px; z-index: 6; display: none;
+    background: rgba(0,0,0,0.75); border: 2px solid #ffd94d; border-radius: 10px; padding: 8px 18px; text-align: center; }
+  #penPanel .t { font-size: 17px; font-weight: bold; color: #ffd94d; }
+  #penPanel .s { font-size: 26px; font-weight: bold; margin: 2px 0; }
+  #penPanel .i { font-size: 13px; color: #cfe8d4; }
 </style>
 </head>
 <body>
 <div id="wrap">
-  <h1>⚽ NEON CUP <span class="blue">AZURE</span> vs <span class="red">CRIMSON</span></h1>
-  <div id="sub">90-second match &bull; First to the final whistle wins &bull; You are AZURE (blue)</div>
+  <h1>⚽ NEON CUP <span class="blue">AZURE WAVES</span> vs <span class="red">CRIMSON BLAZE</span></h1>
+  <div id="sub">Neon Dome &bull; Two halves, penalties if level &bull; You are Azure Waves (blue)</div>
   <div id="scorebar">
-    <span class="team blue">AZURE</span>
+    <span class="team blue"><span class="badge blue">AZU</span>AZURE WAVES</span>
     <span class="score" id="score">0 – 0</span>
-    <span class="team red">CRIMSON</span>
+    <span class="team red">CRIMSON BLAZE<span class="badge red">CRI</span></span>
+    <span id="halfTag">MENU</span>
     <span id="clock">01:30</span>
   </div>
-  <div id="msg">Kick off! Chase the ball — you control the blue player with the ring.</div>
+  <div id="sponsors"><span>NEON COLA</span><span>VOLT ENERGY</span><span>LUMEN TV</span><span>PIXEL AIR</span><span>ORBIT BANK</span></div>
+  <div id="msg">Pick your match setup below, then kick off!</div>
   <div id="stage">
     <canvas id="game" width="960" height="600"></canvas>
+    <canvas id="radar" width="170" height="106"></canvas>
+    <div id="penPanel"><div class="t">PENALTY SHOOTOUT</div><div class="s" id="penScore">0 – 0</div><div class="i" id="penInfo">Your kick — click inside the goal to aim!</div></div>
+    <div id="goalBanner"><div class="big">GOAL!</div><div class="scorer" id="goalScorer"></div></div>
+    <div id="menuOverlay">
+      <h2>⚽ NEON CUP</h2>
+      <div class="teams-line"><span style="color:#4da3ff">AZURE WAVES</span> vs <span style="color:#ff5a5a">CRIMSON BLAZE</span></div>
+      <div class="stadium">🏟️ Neon Dome &bull; Night under the floodlights &bull; 4 v 4</div>
+      <h3>DIFFICULTY</h3>
+      <div class="optrow" id="optDiff">
+        <button class="opt sel" data-v="amateur">Amateur</button>
+        <button class="opt" data-v="pro">Pro</button>
+        <button class="opt" data-v="world">World Class</button>
+      </div>
+      <h3>MATCH LENGTH</h3>
+      <div class="optrow" id="optLen">
+        <button class="opt" data-v="60">60s (2 × 30s)</button>
+        <button class="opt sel" data-v="90">90s (2 × 45s)</button>
+        <button class="opt" data-v="120">120s (2 × 60s)</button>
+      </div>
+      <h3>YOUR FORMATION</h3>
+      <div class="optrow" id="optForm">
+        <button class="opt sel" data-v="balanced">1-2-1 Balanced</button>
+        <button class="opt" data-v="attacking">1-1-2 Attacking</button>
+        <button class="opt" data-v="defensive">2-1-0 Defensive</button>
+      </div>
+      <button id="menuKickoff" style="font-size:18px; padding:10px 34px; margin-top:14px;">▶ KICK OFF</button>
+      <div style="font-size:12px; color:#9fd6ae; margin-top:8px;">WASD move &bull; hold Space to charge a shot &bull; Shift sprint &bull; Click to pass</div>
+    </div>
+    <div id="halfOverlay">
+      <h2 id="halfTitle">HALF TIME</h2>
+      <p id="halfScore">0 – 0</p>
+      <div id="halfStats"></div>
+      <button id="halfBtn">▶ Start 2nd Half</button>
+    </div>
     <div id="overlay">
       <h2 id="ovTitle">FULL TIME</h2>
       <p id="ovScore">0 – 0</p>
+      <div id="ovStats"></div>
       <p id="ovText"></p>
       <button id="againBtn">Play Again (R)</button>
     </div>
   </div>
+  <div id="ticker"><b>🎙️ LUMEN TV:</b> <span id="tickerText">Welcome to the Neon Dome — Azure Waves host Crimson Blaze under the lights.</span></div>
   <div id="controls">
-    <b>WASD / Arrow keys</b> move &nbsp;•&nbsp; <b>Space</b> shoot at goal (hold for power) &nbsp;•&nbsp;
-    <b>Shift</b> sprint &nbsp;•&nbsp; <b>Click</b> pass toward the click / shoot if close to goal<br>
-    <b>P</b> pause &nbsp;•&nbsp; <b>R</b> restart match &nbsp;•&nbsp; Goalkeeper auto-saves. Streak: score twice in a row for a <b>Golden Boot</b> bonus cheer!
+    <b>WASD / Arrow keys</b> move &nbsp;•&nbsp; hold <b>Space</b> to charge a shot (power bar) &nbsp;•&nbsp;
+    <b>Shift</b> sprint (drains stamina) &nbsp;•&nbsp; <b>Click</b> pass toward the click / shoot if close to goal<br>
+    <b>P</b> pause &nbsp;•&nbsp; <b>R</b> restart match &nbsp;•&nbsp; Goalkeeper auto-saves. Score twice in a row for a <b>Golden Boot</b> streak cheer!
   </div>
   <button id="startBtn">Kick Off</button>
   <button id="restartBtn">Restart Match</button>
 </div>
 <script>
 "use strict";
-/* Neon Cup Soccer — original 4v4 top-down arcade soccer. No external assets. */
+/* Neon Cup Soccer v2 — original 4v4 top-down arcade soccer. No external assets. */
 const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');
+const rcv = document.getElementById('radar');
+const rctx = rcv.getContext('2d');
 const W = 960, H = 600;
 const GOAL_W = 150, GOAL_HALF = GOAL_W / 2, GOAL_DEPTH = 26;
-const MATCH_LEN = 90; // seconds
 const $ = id => document.getElementById(id);
 
+const TEAMS = [
+  { name: 'Azure Waves', short: 'AZU', color: '#3f8cff',
+    players: [ {n:1,name:'Kai Voss',role:'GK'}, {n:4,name:'Leo Marsh',role:'DF'}, {n:8,name:'Nico Reed',role:'MF'}, {n:9,name:'Finn Hale',role:'FW'} ] },
+  { name: 'Crimson Blaze', short: 'CRI', color: '#ff5252',
+    players: [ {n:1,name:'Max Stone',role:'GK'}, {n:5,name:'Rex Cole',role:'DF'}, {n:7,name:'Ash Volt',role:'MF'}, {n:10,name:'Zed Blaze',role:'FW'} ] },
+];
+const DIFF = {
+  amateur: { speed: 0.85, shoot: 0.40, label: 'Amateur' },
+  pro:     { speed: 1.00, shoot: 0.55, label: 'Pro' },
+  world:   { speed: 1.15, shoot: 0.70, label: 'World Class' },
+};
+const FORMATIONS = {
+  balanced:  { DF:[90,-130],  MF:[190,120],  FW:[300,-40]  },
+  attacking: { DF:[70,-100],  MF:[230,140],  FW:[330,-20]  },
+  defensive: { DF:[70,-140],  MF:[150,0],    FW:[220,140]  },
+};
+
+const settings = { difficulty: 'amateur', length: 90, formation: 'balanced' };
+
 const state = {
-  phase: 'ready', // ready | play | goal | over
-  time: MATCH_LEN,
-  score: [0, 0], // [azure, crimson]
-  shots: [0, 0],
-  streak: 0, // azure consecutive goals
+  phase: 'menu', // menu | play | goal | halftime | penalty | over
+  half: 1,
+  halfLen: 45,
+  totalLen: 90,
+  time: 45,
+  extra: 0,
+  score: [0, 0],
+  shots: [0, 0], onTarget: [0, 0], passes: [0, 0], passesMade: [0, 0],
+  corners: [0, 0], saves: [0, 0], poss: [0, 0], saveCd: [0, 0],
+  scorers: [], // {name, team, min, kmh}
+  goalsByPlayer: {},
+  streak: 0,
   paused: false,
   goalTimer: 0,
   confetti: [],
-  lastTouch: -1,
+  lastTouch: -1, lastTouchPlayer: null, pendingPassTeam: -1, pendingPasser: null,
+  lastShotKmh: 0, lastShotShooter: '',
+  crowd: 0, // crowd noise level 0..1, spikes on goals
   started: false,
 };
 
@@ -89,48 +193,92 @@ const ball = { x: W/2, y: H/2, vx: 0, vy: 0, r: 9 };
 const keys = {};
 let mouse = { x: W/2, y: H/2, clicked: false, down: false };
 let charge = 0, charging = false;
+let tickerLog = [];
 
-function makeTeam(team, color, dir) {
-  // 4 players: GK + 3 outfield. dir: +1 attacks right, -1 attacks left.
-  const base = dir > 0 ? 120 : W - 120;
-  const players = [
-    { team, color, role: 'GK',  x: base + (dir>0?-30:30), y: H/2, vx:0, vy:0, speed: team === 0 ? 3.6 : 3.5, home:{x: base + (dir>0?-30:30), y: H/2} },
-    { team, color, role: 'DF',  x: base + dir*90,  y: H/2 - 130, vx:0, vy:0, speed: team === 0 ? 3.1 : 3.1, home:{x: base + dir*90,  y: H/2 - 130} },
-    { team, color, role: 'MF',  x: base + dir*190, y: H/2 + 120, vx:0, vy:0, speed: team === 0 ? 3.2 : 3.3, home:{x: base + dir*190, y: H/2 + 120} },
-    { team, color, role: 'FW',  x: base + dir*300, y: H/2 - 40,  vx:0, vy:0, speed: team === 0 ? 3.4 : 3.5, home:{x: base + dir*300, y: H/2 - 40} },
-  ];
-  return players;
+function matchMinute() {
+  const elapsed = (state.half - 1) * state.halfLen + (state.halfLen - Math.max(0, state.time));
+  return Math.min(90, Math.floor(elapsed / state.totalLen * 90) + 1);
 }
-let azure = makeTeam(0, '#3f8cff', +1);
-let crimson = makeTeam(1, '#ff5252', -1);
-let controlled = azure[3]; // forward at kickoff
+function addTicker(text) {
+  tickerLog.push(text);
+  $('tickerText').textContent = text;
+}
+function setMsg(t) { $('msg').textContent = t; }
+
+function makeTeam(team, dir) {
+  const t = TEAMS[team];
+  const diffMul = team === 1 ? DIFF[settings.difficulty].speed : 1;
+  const base = dir > 0 ? 120 : W - 120;
+  const form = team === 0 ? FORMATIONS[settings.formation] : FORMATIONS.balanced;
+  const defs = [
+    { role: 'GK', dx: -30, dy: 0,    sp: 3.6 },
+    { role: 'DF', dx: form.DF[0], dy: form.DF[1], sp: 3.1 },
+    { role: 'MF', dx: form.MF[0], dy: form.MF[1], sp: 3.2 },
+    { role: 'FW', dx: form.FW[0], dy: form.FW[1], sp: 3.4 },
+  ];
+  return defs.map((d, i) => ({
+    team, color: t.color, role: d.role, num: t.players[i].n, name: t.players[i].name,
+    x: base + (d.role === 'GK' ? (dir > 0 ? -30 : 30) : dir * d.dx),
+    y: H/2 + d.dy, vx: 0, vy: 0,
+    speed: d.sp * diffMul * (team === 1 ? 1 : 1),
+    stamina: 100, cd: 0,
+    home: { x: base + (d.role === 'GK' ? (dir > 0 ? -30 : 30) : dir * d.dx), y: H/2 + d.dy },
+  }));
+}
+let azure = makeTeam(0, +1);
+let crimson = makeTeam(1, -1);
+let controlled = azure[3];
 
 function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
 function resetPositions(kickoffTeam) {
-  azure = makeTeam(0, '#3f8cff', +1);
-  crimson = makeTeam(1, '#ff5252', -1);
+  azure = makeTeam(0, +1);
+  crimson = makeTeam(1, -1);
   controlled = azure[3];
   ball.x = W/2; ball.y = H/2; ball.vx = 0; ball.vy = 0;
-  if (kickoffTeam === 0) { ball.x = W/2 - 24; } else { ball.x = W/2 + 24; }
+  if (kickoffTeam === 0) ball.x = W/2 - 24; else ball.x = W/2 + 24;
 }
 
-function startMatch() {
-  state.score = [0, 0]; state.shots = [0, 0]; state.time = MATCH_LEN;
-  state.streak = 0; state.phase = 'play'; state.started = true; state.confetti = [];
+function readMenuOptions() {
+  const pick = (id) => { const b = document.querySelector('#' + id + ' .opt.sel'); return b ? b.dataset.v : null; };
+  settings.difficulty = pick('optDiff') || 'amateur';
+  settings.length = parseInt(pick('optLen') || '90', 10);
+  settings.formation = pick('optForm') || 'balanced';
+}
+
+function startMatch(overrides) {
+  if (overrides) Object.assign(settings, overrides);
+  else readMenuOptions();
+  state.totalLen = settings.length;
+  state.halfLen = settings.length / 2;
+  state.score = [0, 0]; state.shots = [0, 0]; state.onTarget = [0, 0];
+  state.passes = [0, 0]; state.passesMade = [0, 0]; state.corners = [0, 0];
+  state.saves = [0, 0]; state.poss = [0, 0]; state.saveCd = [0, 0]; state.scorers = []; state.goalsByPlayer = {};
+  state.streak = 0; state.half = 1; state.time = state.halfLen; state.extra = 0;
+  state.phase = 'play'; state.started = true; state.confetti = []; state.crowd = 0.4;
+  state.lastTouch = -1; state.lastTouchPlayer = null;
+  tickerLog = [];
   $('overlay').style.display = 'none';
-  $('startBtn').textContent = 'Kick Off';
+  $('halfOverlay').style.display = 'none';
+  $('menuOverlay').style.display = 'none';
+  $('goalBanner').style.display = 'none';
+  $('penPanel').style.display = 'none';
   resetPositions(0);
-  setMsg('Kick off! Chase the ball — you control the blue player with the ring.');
+  setMsg('Kick off! 1st half — you control the blue player with the ring.');
+  addTicker('Kick-off at the Neon Dome! Azure Waves (' + DIFF[settings.difficulty].label + ', ' +
+    settings.formation + ') get us underway against Crimson Blaze.');
   updateScore();
 }
-function setMsg(t) { $('msg').textContent = t; }
+
 function updateScore() {
   $('score').textContent = state.score[0] + ' – ' + state.score[1];
   const t = Math.max(0, Math.ceil(state.time));
-  $('clock').textContent = '0' + Math.floor(t/60) + ':' + String(t%60).padStart(2,'0');
-  $('clock').classList.toggle('low', state.time <= 15 && state.phase === 'play');
+  $('clock').textContent = '0' + Math.floor(t/60) + ':' + String(t%60).padStart(2,'0') + '  ·  ' + matchMinute() + "'";
+  $('clock').classList.toggle('low', state.time <= 10 && state.phase === 'play');
+  $('halfTag').textContent = state.phase === 'penalty' ? 'PENALTIES'
+    : state.phase === 'menu' ? 'MENU'
+    : state.half === 1 ? '1ST HALF' : '2ND HALF';
 }
 
 function nearestToBall(team) {
@@ -138,7 +286,6 @@ function nearestToBall(team) {
   for (const p of team) { if (p.role === 'GK') continue; const d = dist(p, ball); if (d < bd) { bd = d; best = p; } }
   return best;
 }
-
 function moveToward(p, tx, ty, speed, dt) {
   const d = Math.hypot(tx - p.x, ty - p.y);
   if (d < 2) return;
@@ -146,20 +293,28 @@ function moveToward(p, tx, ty, speed, dt) {
   p.vx = (tx - p.x) / d * s; p.vy = (ty - p.y) / d * s;
   p.x += p.vx * dt; p.y += p.vy * dt;
 }
-function holdHome(p, dt, wobble) {
-  const tx = p.home.x + (wobble ? Math.sin(Date.now()/900 + p.home.y) * 8 : 0);
-  const ty = p.home.y;
-  const d = dist(p, {x: tx, y: ty});
-  if (d > 6) moveToward(p, tx, ty, p.speed * 0.7, dt);
-  else { p.vx = 0; p.vy = 0; }
-}
 
-function kickBall(p, power, angle) {
+function kickBall(p, power, angle, kind) {
+  // kind: 'shot' | 'pass' | 'clear'
   ball.vx = Math.cos(angle) * power;
   ball.vy = Math.sin(angle) * power;
   state.lastTouch = p.team;
-  if (p.team === 0 && Math.abs(ball.x - (W - 40)) < 420) state.shots[0]++;
-  if (p.team === 1 && Math.abs(ball.x - 40) < 420) state.shots[1]++;
+  state.lastTouchPlayer = p;
+  const foeGoalX = p.team === 0 ? W - 14 : 14;
+  const towardGoal = (p.team === 0 && Math.cos(angle) > 0.3) || (p.team === 1 && Math.cos(angle) < -0.3);
+  if (kind === 'shot') {
+    state.shots[p.team]++;
+    const kmh = Math.round(power * 9.5);
+    state.lastShotKmh = kmh; state.lastShotShooter = p.name;
+    // on target? where does the shot cross the goal line?
+    const t = (foeGoalX - ball.x) / (ball.vx || 0.001);
+    const yAt = ball.y + ball.vy * t;
+    if (towardGoal && t > 0 && Math.abs(yAt - H/2) < GOAL_HALF) state.onTarget[p.team]++;
+  } else if (kind === 'pass') {
+    state.passesMade[p.team]++;
+    state.pendingPassTeam = p.team;
+    state.pendingPasser = p;
+  }
 }
 
 function aiAct(p, dt) {
@@ -168,43 +323,44 @@ function aiAct(p, dt) {
   const ownGoalX = p.team === 0 ? 14 : W - 14;
   const dBall = dist(p, ball);
   if (p.role === 'GK') {
-    // track ball vertically, stay near goal line, dive at close balls
     const tx = ownGoalX + (p.team === 0 ? 26 : -26);
     const ty = clamp(ball.y, H/2 - GOAL_HALF + 10, H/2 + GOAL_HALF - 10);
     moveToward(p, tx, ty, p.speed, dt);
-    if (dBall < (p.team === 0 ? 26 : 30)) { // clear it upfield
-      const ang = Math.atan2((p.team===0? H/2-160 : H/2+160) - ball.y, (W/2 + (p.team===0?120:-120)) - ball.x);
-      kickBall(p, 10 + Math.random()*2, ang);
+    if (dBall < 30 && p.cd <= 0) {
+      const incoming = Math.hypot(ball.vx, ball.vy);
+      const towardOwnGoal = (p.team === 0 && ball.vx < -2) || (p.team === 1 && ball.vx > 2);
+      if (incoming > 5 && towardOwnGoal && Math.abs(ball.y - H / 2) < GOAL_HALF + 40 && state.saveCd[p.team] <= 0) {
+        state.saves[p.team]++; state.saveCd[p.team] = 2.5;
+      }
+      const ang = Math.atan2((p.team === 0 ? H/2 - 160 : H/2 + 160) - ball.y, (W/2 + (p.team === 0 ? 120 : -120)) - ball.x);
+      kickBall(p, 10 + Math.random() * 2, ang, 'clear');
+      p.cd = 0.9;
     }
     return;
   }
   const closest = nearestToBall(team);
   const ballComing = (p.team === 0 && ball.vx < -1) || (p.team === 1 && ball.vx > 1);
   if (closest === p || (dBall < 90 && !ballComing)) {
-    // chase the ball
     moveToward(p, ball.x, ball.y, p.speed * 1.05, dt);
-    if (dBall < 24) {
-      // shoot only from range, otherwise pass upfield.
-      // Azure AI teammates are keener shooters than Crimson's.
+    if (dBall < 24 && p.cd <= 0) {
       const distGoal = Math.abs(foeGoalX - ball.x);
-      const shootProb = p.team === 0 ? 0.5 : 0.55;
-      const shootRange = p.team === 0 ? 380 : 380;
+      const shootProb = p.team === 0 ? 0.5 : DIFF[settings.difficulty].shoot;
       const r = Math.random();
-      if (r < shootProb && distGoal < shootRange) {
-        const ang = Math.atan2(H/2 + (Math.random()*90-45) - ball.y, foeGoalX - ball.x);
-        kickBall(p, 7.5 + Math.random()*2.5, ang);
+      if (r < shootProb && distGoal < 380) {
+        const ang = Math.atan2(H/2 + (Math.random() * 90 - 45) - ball.y, foeGoalX - ball.x);
+        kickBall(p, 7.5 + Math.random() * 2.5, ang, 'shot');
       } else {
-        const mate = team[(Math.random()*3)|0];
+        const mate = team[(Math.random() * 3) | 0];
         const ang = Math.atan2(mate.y - ball.y, mate.x - ball.x);
-        kickBall(p, 6, ang);
+        kickBall(p, 6, ang, 'pass');
       }
+      p.cd = 0.9;
     }
   } else {
-    // hold a shifted formation spot, drifting toward the ball's side
-    const shift = clamp((ball.x - W/2) * 0.25, -90, 90) * (p.team === 0 ? 1 : 1);
-    const tx = clamp(p.home.x + shift, 50, W-50);
-    const ty = clamp(p.home.y + (ball.y - H/2) * 0.2, 60, H-60);
-    if (dist(p, {x: tx, y: ty}) > 8) moveToward(p, tx, ty, p.speed * 0.85, dt);
+    const shift = clamp((ball.x - W/2) * 0.25, -90, 90);
+    const tx = clamp(p.home.x + shift, 50, W - 50);
+    const ty = clamp(p.home.y + (ball.y - H/2) * 0.2, 60, H - 60);
+    if (dist(p, { x: tx, y: ty }) > 8) moveToward(p, tx, ty, p.speed * 0.85, dt);
     else { p.vx = 0; p.vy = 0; }
   }
 }
@@ -216,47 +372,44 @@ function playerControl(dt) {
   if (keys['arrowdown'] || keys['s']) my += 1;
   if (keys['arrowleft'] || keys['a']) mx -= 1;
   if (keys['arrowright'] || keys['d']) mx += 1;
-  const sprint = keys['shift'] ? 1.45 : 1;
+  const wantSprint = !!keys['shift'] && (mx || my) && p.stamina > 1;
+  const sprint = wantSprint ? 1.45 : 1;
+  if (wantSprint) p.stamina = Math.max(0, p.stamina - 26 * dt / 60);
+  else p.stamina = Math.min(100, p.stamina + ((mx || my) ? 7 : 14) * dt / 60);
   const sp = p.speed * 1.15 * sprint;
   if (mx || my) {
     const l = Math.hypot(mx, my);
-    p.vx = mx/l*sp; p.vy = my/l*sp;
-    p.x += p.vx*dt; p.y += p.vy*dt;
+    p.vx = mx / l * sp; p.vy = my / l * sp;
+    p.x += p.vx * dt; p.y += p.vy * dt;
   } else { p.vx = 0; p.vy = 0; }
-  p.x = clamp(p.x, 24, W-24); p.y = clamp(p.y, 24, H-24);
-  // auto-switch control to closest blue outfield player to the ball
+  p.x = clamp(p.x, 24, W - 24); p.y = clamp(p.y, 24, H - 24);
   const best = nearestToBall(azure);
   if (best && best !== controlled && dist(best, ball) < dist(controlled, ball) - 30) controlled = best;
-  // dribble: ball sticks to controlled player when close and slow
   const d = dist(p, ball);
   if (d < 30 && Math.hypot(ball.vx, ball.vy) < 5) {
     const ang = Math.atan2(p.vy, p.vx);
     const push = (mx || my) ? 1 : 0;
-    ball.x = p.x + Math.cos(mx||my ? ang : 0) * 20 * (push ? 1 : 0.4);
-    ball.y = p.y + Math.sin(mx||my ? ang : 0) * 20 * (push ? 1 : 0.4);
+    ball.x = p.x + Math.cos(mx || my ? ang : 0) * 20 * (push ? 1 : 0.4);
+    ball.y = p.y + Math.sin(mx || my ? ang : 0) * 20 * (push ? 1 : 0.4);
     ball.vx = p.vx * 0.9; ball.vy = p.vy * 0.9;
   }
-  // shoot with Space (hold to charge)
   if (keys[' '] && d < 30 && !charging) { charging = true; charge = 0; }
   if (charging) {
     charge = Math.min(charge + dt * 1.6, 1);
     if (!keys[' ']) {
-      const ang = Math.atan2(H/2 + (Math.random()*60-30) - ball.y, (W-14) - ball.x);
-      kickBall(p, 7 + charge * 7, ang);
-      state.shots[0]++;
+      const ang = Math.atan2(H/2 + (Math.random() * 60 - 30) - ball.y, (W - 14) - ball.x);
+      kickBall(p, 7 + charge * 7, ang, 'shot');
       charging = false; charge = 0;
     }
   }
-  // click: pass toward click, or shoot if in attacking third
   if (mouse.clicked) {
     mouse.clicked = false;
     if (d < 34) {
       const inAttack = ball.x > W * 0.62;
       const ang = inAttack
-        ? Math.atan2(H/2 + (Math.random()*70-35) - ball.y, (W-14) - ball.x)
+        ? Math.atan2(H/2 + (Math.random() * 70 - 35) - ball.y, (W - 14) - ball.x)
         : Math.atan2(mouse.y - ball.y, mouse.x - ball.x);
-      kickBall(p, inAttack ? 11 : 7.5, ang);
-      if (inAttack) state.shots[0]++;
+      kickBall(p, inAttack ? 11 : 7.5, ang, inAttack ? 'shot' : 'pass');
     }
   }
 }
@@ -265,49 +418,70 @@ function physics(dt) {
   ball.x += ball.vx * dt; ball.y += ball.vy * dt;
   ball.vx *= Math.pow(0.985, dt); ball.vy *= Math.pow(0.985, dt);
   if (Math.hypot(ball.vx, ball.vy) < 0.15) { ball.vx = 0; ball.vy = 0; }
-  // top/bottom walls
   if (ball.y < 12) { ball.y = 12; ball.vy = Math.abs(ball.vy) * 0.7; }
   if (ball.y > H - 12) { ball.y = H - 12; ball.vy = -Math.abs(ball.vy) * 0.7; }
-  // left/right: goal mouth lets ball in, otherwise bounce.
-  // Ball in the LEFT goal = Crimson scored (they attack left);
-  // ball in the RIGHT goal = Azure scored (they attack right).
   const inMouth = Math.abs(ball.y - H/2) < GOAL_HALF;
   if (ball.x < 12) {
-    if (inMouth && ball.x < -6) goalScored(1);
+    if (inMouth && ball.x < -6) { goalScored(1); return; }
+    else if (!inMouth && ball.vx < 0 && Math.hypot(ball.vx, ball.vy) > 4) { cornerKick(1, 'left'); return; }
     else if (!inMouth) { ball.x = 12; ball.vx = Math.abs(ball.vx) * 0.7; }
   }
   if (ball.x > W - 12) {
-    if (inMouth && ball.x > W + 6) goalScored(0);
+    if (inMouth && ball.x > W + 6) { goalScored(0); return; }
+    else if (!inMouth && ball.vx > 0 && Math.hypot(ball.vx, ball.vy) > 4) { cornerKick(0, 'right'); return; }
     else if (!inMouth) { ball.x = W - 12; ball.vx = -Math.abs(ball.vx) * 0.7; }
   }
-  // keep players in bounds
   for (const p of [...azure, ...crimson]) {
-    p.x = clamp(p.x, 22, W-22); p.y = clamp(p.y, 22, H-22);
+    p.x = clamp(p.x, 22, W - 22); p.y = clamp(p.y, 22, H - 22);
   }
-  // ball-player collisions (soft push)
   for (const p of [...azure, ...crimson]) {
     const d = dist(p, ball);
     if (d < 24 && d > 0.1) {
       const push = (24 - d) * 0.35;
-      const nx = (ball.x - p.x)/d, ny = (ball.y - p.y)/d;
+      const nx = (ball.x - p.x) / d, ny = (ball.y - p.y) / d;
       ball.x += nx * push; ball.y += ny * push;
       ball.vx += nx * 0.6 + p.vx * 0.25; ball.vy += ny * 0.6 + p.vy * 0.25;
+      if (state.pendingPassTeam === p.team && state.pendingPasser && state.pendingPasser !== p) {
+        state.passes[p.team]++; state.pendingPassTeam = -1; state.pendingPasser = null;
+      }
+      state.lastTouch = p.team; state.lastTouchPlayer = p;
     }
   }
 }
 
-function goalScored(side) { // side 0 = azure scored (right goal), 1 = crimson scored
+function cornerKick(attackingTeam, side) {
+  state.corners[attackingTeam]++;
+  const nearTop = ball.y < H / 2;
+  ball.x = side === 'left' ? 30 : W - 30;
+  ball.y = nearTop ? 30 : H - 30;
+  ball.vx = 0; ball.vy = 0;
+  const taker = nearestToBall(attackingTeam === 0 ? azure : crimson);
+  if (taker) { taker.x = ball.x + (side === 'left' ? 26 : -26); taker.y = ball.y; }
+  addTicker('Corner for ' + TEAMS[attackingTeam].name + ' — ' + (nearTop ? 'top' : 'bottom') + ' side, ' + matchMinute() + "'.");
+}
+
+function goalScored(side) {
   if (state.phase !== 'play') return;
   state.phase = 'goal';
   state.goalTimer = 0;
   state.score[side]++;
+  const scorer = state.lastTouchPlayer || (side === 0 ? azure[3] : crimson[3]);
+  const min = matchMinute();
+  const kmh = state.lastShotKmh || 82;
+  state.scorers.push({ name: scorer.name, team: side, min, kmh });
+  state.goalsByPlayer[scorer.name] = (state.goalsByPlayer[scorer.name] || 0) + 1;
+  state.crowd = 1;
+  $('goalScorer').textContent = '⚽ ' + scorer.name + ' (#' + scorer.num + ', ' + TEAMS[side].name + ')  •  ' + min + "'  •  " + kmh + ' km/h';
+  $('goalBanner').style.display = 'block';
   if (side === 0) {
     state.streak++;
-    setMsg(state.streak >= 2 ? '⚽ GOAL! Azure again — Golden Boot streak x' + state.streak + '!' : '⚽ GOAL! Azure scores!');
+    setMsg(state.streak >= 2 ? '⚽ GOAL! Azure Waves again — Golden Boot streak x' + state.streak + '!' : '⚽ GOAL! Azure Waves score!');
+    addTicker('GOAL! ' + scorer.name + ' scores for Azure Waves at ' + min + "' — a " + kmh + ' km/h finish! ' + state.score[0] + '–' + state.score[1] + '.');
     burstConfetti(ball.x, ball.y, '#3f8cff');
   } else {
     state.streak = 0;
-    setMsg('⚽ Goal for Crimson… shake it off, kick off again!');
+    setMsg('⚽ Goal for Crimson Blaze… shake it off, kick off again!');
+    addTicker('Goal for Crimson Blaze — ' + scorer.name + ' finishes at ' + min + "' (" + kmh + ' km/h). ' + state.score[0] + '–' + state.score[1] + '.');
     burstConfetti(ball.x, ball.y, '#ff5252');
   }
   beep(side === 0 ? 880 : 440);
@@ -315,8 +489,8 @@ function goalScored(side) { // side 0 = azure scored (right goal), 1 = crimson s
 }
 function burstConfetti(x, y, color) {
   for (let i = 0; i < 90; i++) {
-    state.confetti.push({ x, y, vx: (Math.random()-0.5)*9, vy: (Math.random()-0.7)*9,
-      c: [color, '#ffd94d', '#ffffff', '#7CFC00'][i%4], life: 1 });
+    state.confetti.push({ x, y, vx: (Math.random() - 0.5) * 9, vy: (Math.random() - 0.7) * 9,
+      c: [color, '#ffd94d', '#ffffff', '#7CFC00'][i % 4], life: 1 });
   }
 }
 function beep(freq) {
@@ -332,29 +506,200 @@ function beep(freq) {
   } catch (e) {}
 }
 
-function endMatch() {
+function statsHtml() {
+  const possTot = Math.max(1, state.poss[0] + state.poss[1]);
+  const p0 = Math.round(state.poss[0] / possTot * 100), p1 = 100 - p0;
+  const row = (l, a, b) => '<div>' + l + ': <b>' + a + '</b> – <b>' + b + '</b></div>';
+  let h = row('Possession', p0 + '%', p1 + '%')
+    + row('Shots (on target)', state.shots[0] + ' (' + state.onTarget[0] + ')', state.shots[1] + ' (' + state.onTarget[1] + ')')
+    + row('Passes completed', state.passes[0] + ' / ' + state.passesMade[0], state.passes[1] + ' / ' + state.passesMade[1])
+    + row('Corners', state.corners[0], state.corners[1])
+    + row('Saves', state.saves[0], state.saves[1]);
+  if (state.scorers.length) {
+    h += '<div style="margin-top:6px">⚽ Scorers: <b>' + state.scorers.map(s => s.name + ' ' + s.min + "'").join(', ') + '</b></div>';
+  }
+  return h;
+}
+function manOfTheMatch() {
+  let best = null, bestGoals = 0;
+  for (const [name, g] of Object.entries(state.goalsByPlayer)) {
+    if (g > bestGoals) { bestGoals = g; best = name; }
+  }
+  if (best) return best + ' (' + bestGoals + ' goal' + (bestGoals > 1 ? 's' : '') + ')';
+  const p = state.shots[0] >= state.shots[1] ? azure[3] : crimson[3];
+  return p.name + ' (most shots)';
+}
+
+function showHalfTime() {
+  state.phase = 'halftime';
+  $('halfTitle').textContent = 'HALF TIME';
+  $('halfScore').textContent = 'Azure Waves ' + state.score[0] + ' – ' + state.score[1] + ' Crimson Blaze';
+  $('halfStats').innerHTML = statsHtml();
+  $('halfOverlay').style.display = 'flex';
+  addTicker('Half time at the Neon Dome: Azure Waves ' + state.score[0] + '–' + state.score[1] + ' Crimson Blaze.');
+  setMsg('Half time — catch your breath, then start the 2nd half.');
+}
+function startSecondHalf() {
+  $('halfOverlay').style.display = 'none';
+  state.half = 2; state.time = state.halfLen; state.extra = 0;
+  state.phase = 'play';
+  resetPositions(state.score[0] > state.score[1] ? 1 : 0);
+  setMsg('2nd half — kick off!');
+  addTicker('Second half underway at the Neon Dome.');
+  updateScore();
+}
+
+function endMatch(penalty) {
   state.phase = 'over';
   const [a, b] = state.score;
-  $('ovTitle').textContent = 'FULL TIME';
-  $('ovScore').textContent = 'Azure ' + a + ' – ' + b + ' Crimson';
-  $('ovText').textContent = a > b ? '🏆 Azure wins the Neon Cup!' : a < b ? 'Crimson takes it this time. Rematch?' : 'A hard-fought draw!';
+  $('ovTitle').textContent = penalty ? 'FULL TIME — PENALTIES' : 'FULL TIME';
+  $('ovScore').textContent = 'Azure Waves ' + a + ' – ' + b + ' Crimson Blaze' +
+    (penalty ? '  (pens ' + pen.score[0] + '–' + pen.score[1] + ')' : '');
+  $('ovStats').innerHTML = statsHtml() +
+    '<div style="margin-top:6px">⭐ Man of the Match: <b>' + manOfTheMatch() + '</b></div>';
+  $('ovText').textContent = a > b ? '🏆 Azure Waves win the Neon Cup!' : a < b ? 'Crimson Blaze take it this time. Rematch?' : 'A hard-fought draw!';
   $('overlay').style.display = 'flex';
-  setMsg(a > b ? '🏆 Azure wins!' : a < b ? 'Crimson wins — hit R for a rematch.' : 'Draw! Hit R for a rematch.');
+  $('penPanel').style.display = 'none';
+  setMsg(a > b ? '🏆 Azure Waves win!' : a < b ? 'Crimson Blaze win — hit R for a rematch.' : 'Draw! Hit R for a rematch.');
+  addTicker('Full time: Azure Waves ' + a + '–' + b + ' Crimson Blaze. Man of the match: ' + manOfTheMatch() + '.');
   beep(660);
+  updateScore();
+}
+
+/* ---- Penalty shootout ---- */
+const pen = { score: [0, 0], round: 1, turn: 'user', stage: 'aim', t: 0,
+  target: { x: W - 14, y: H / 2 }, gkY: H / 2, diveY: H / 2, shooter: null, gk: null, result: '' };
+
+function startPenalties() {
+  state.phase = 'penalty';
+  pen.score = [0, 0]; pen.round = 1; pen.turn = 'user'; pen.stage = 'aim'; pen.t = 0;
+  $('halfOverlay').style.display = 'none';
+  $('overlay').style.display = 'none';
+  $('penPanel').style.display = 'block';
+  addTicker('Level after two halves — we go to penalties at the Neon Dome!');
+  setMsg('Penalty shootout! Click inside the goal to place your shot.');
+  setupPenaltyKick();
+  updateScore();
+}
+function setupPenaltyKick() {
+  resetPositions(0);
+  pen.stage = 'aim'; pen.t = 0;
+  if (pen.turn === 'user') {
+    pen.shooter = azure[3]; pen.gk = crimson[0];
+    pen.shooter.x = W - 240; pen.shooter.y = H / 2;
+    pen.gk.x = W - 40; pen.gk.y = H / 2;
+    ball.x = W - 215; ball.y = H / 2; ball.vx = 0; ball.vy = 0;
+    controlled = pen.shooter;
+    $('penInfo').textContent = 'Round ' + pen.round + ' — YOUR kick: click inside the goal to aim!';
+  } else {
+    pen.shooter = crimson[3]; pen.gk = azure[0];
+    pen.shooter.x = 240; pen.shooter.y = H / 2;
+    pen.gk.x = 40; pen.gk.y = H / 2;
+    ball.x = 215; ball.y = H / 2; ball.vx = 0; ball.vy = 0;
+    $('penInfo').textContent = 'Round ' + pen.round + ' — Crimson kick: watch your keeper…';
+  }
+  $('penScore').textContent = pen.score[0] + ' – ' + pen.score[1];
+  updateScore();
+}
+function takePenaltyKick(tx, ty) {
+  const goalX = pen.turn === 'user' ? W - 14 : 14;
+  pen.target = { x: goalX, y: clamp(ty, H / 2 - GOAL_HALF + 8, H / 2 + GOAL_HALF - 8) };
+  pen.diveY = H / 2 + (Math.random() * 2 - 1) * (GOAL_HALF - 10);
+  const ang = Math.atan2(pen.target.y - ball.y, pen.target.x - ball.x);
+  const speed = 13;
+  ball.vx = Math.cos(ang) * speed; ball.vy = Math.sin(ang) * speed;
+  pen.stage = 'flight';
+  state.lastShotKmh = Math.round(speed * 9.5);
+}
+function resolvePenaltyKick() {
+  const scored = Math.abs(ball.y - pen.gk.y) > 32;
+  const who = pen.turn === 'user' ? 0 : 1;
+  if (scored) {
+    pen.score[who]++;
+    state.score[who]++;
+    const scorer = pen.shooter;
+    state.scorers.push({ name: scorer.name, team: who, min: 90, kmh: state.lastShotKmh });
+    state.goalsByPlayer[scorer.name] = (state.goalsByPlayer[scorer.name] || 0) + 1;
+    pen.result = 'GOAL!';
+    burstConfetti(ball.x, ball.y, who === 0 ? '#3f8cff' : '#ff5252');
+    addTicker('Penalty GOAL — ' + scorer.name + ' scores! Pens ' + pen.score[0] + '–' + pen.score[1] + '.');
+    beep(880);
+  } else {
+    pen.result = 'SAVED!';
+    state.saves[1 - who]++;
+    addTicker('Penalty SAVED by ' + pen.gk.name + '! Pens ' + pen.score[0] + '–' + pen.score[1] + '.');
+    beep(440);
+  }
+  $('penScore').textContent = pen.score[0] + ' – ' + pen.score[1];
+  $('penInfo').textContent = pen.result + '  Pens ' + pen.score[0] + ' – ' + pen.score[1];
+  $('score').textContent = state.score[0] + ' – ' + state.score[1];
+  pen.stage = 'result'; pen.t = 0;
+}
+function penaltyDecided() {
+  const r = pen.round;
+  const lead = Math.abs(pen.score[0] - pen.score[1]);
+  // After 5 rounds: sudden death — keep going while level, decide as soon
+  // as a completed round leaves a leader.
+  if (r >= 5) return lead > 0;
+  if (r >= 3 && lead > (5 - r)) return true;
+  return false;
+}
+function nextPenalty() {
+  if (pen.turn === 'user') { pen.turn = 'ai'; setupPenaltyKick(); return; }
+  pen.turn = 'user';
+  if (penaltyDecided()) { endMatch(true); return; }
+  pen.round++;
+  setupPenaltyKick();
+}
+function stepPenalty(dt) {
+  pen.t += dt / 60;
+  if (pen.stage === 'aim') {
+    // keeper sways on the line; AI takes its kick automatically
+    pen.gk.y = H / 2 + Math.sin(Date.now() / 300) * 12;
+    if (pen.turn === 'ai' && pen.t > 0.9) {
+      takePenaltyKick(14, H / 2 + (Math.random() * 2 - 1) * (GOAL_HALF - 20));
+    }
+    if (mouse.clicked) {
+      mouse.clicked = false;
+      if (pen.turn === 'user') takePenaltyKick(mouse.x, mouse.y);
+    }
+    if (keys[' '] && pen.turn === 'user') {
+      takePenaltyKick(W - 14, H / 2 + (Math.random() < 0.5 ? -1 : 1) * (GOAL_HALF - 20));
+    }
+    return;
+  }
+  if (pen.stage === 'flight') {
+    ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+    pen.gk.y += (pen.diveY - pen.gk.y) * 0.25 * dt;
+    const crossed = pen.turn === 'user' ? ball.x >= W - 14 : ball.x <= 14;
+    if (crossed) { ball.x = pen.turn === 'user' ? W - 14 : 14; resolvePenaltyKick(); }
+    updateConfetti(dt);
+    return;
+  }
+  if (pen.stage === 'result') {
+    updateConfetti(dt);
+    if (pen.t > 1.4) nextPenalty();
+  }
 }
 
 function step(dt) {
-  // Substep large frames so the clock tracks wall time even when frames are
-  // sparse (throttled headless), without letting the ball tunnel through walls.
   if (dt > 2) { stepOnce(dt / 2); stepOnce(dt / 2); }
   else stepOnce(dt);
 }
 function stepOnce(dt) {
+  if (state.phase === 'penalty') { stepPenalty(dt); return; }
   if (state.phase === 'goal') {
     state.goalTimer += dt / 60;
+    state.crowd = Math.max(0.4, state.crowd - dt * 0.01);
     updateConfetti(dt);
     if (state.goalTimer > 2.2) {
-      if (state.time <= 0) { endMatch(); return; }
+      $('goalBanner').style.display = 'none';
+      if (state.time <= 0 && state.half === 2) {
+        if (state.score[0] === state.score[1]) startPenalties();
+        else endMatch(false);
+        return;
+      }
+      if (state.time <= 0 && state.half === 1) { showHalfTime(); return; }
       state.phase = 'play';
       resetPositions(state.score[0] > state.score[1] ? 1 : 0);
       setMsg('Kick off — ' + $('score').textContent);
@@ -363,12 +708,15 @@ function stepOnce(dt) {
   }
   if (state.phase !== 'play' || state.paused) return;
   state.time -= dt / 60;
+  if (state.lastTouch >= 0) state.poss[state.lastTouch] += dt / 60;
+  for (const p of [...azure, ...crimson]) if (p.cd > 0) p.cd -= dt / 60;
+  for (let i = 0; i < 2; i++) if (state.saveCd[i] > 0) state.saveCd[i] -= dt / 60;
+  state.crowd = Math.max(0.3, state.crowd - dt * 0.002);
   if (state.time <= 0) {
     state.time = 0;
-    if (Math.hypot(ball.vx, ball.vy) < 0.5 && !nearGoal()) { endMatch(); return; }
-    // let the final attack finish for up to 3s
-    state.time = -Math.min(3, Math.abs(state.time) + dt/60);
-    if (state.time <= -3) { endMatch(); return; }
+    if (Math.hypot(ball.vx, ball.vy) < 0.5 && !nearGoal()) { halfOrFullTime(); return; }
+    state.extra += dt / 60;
+    if (state.extra > 3) { halfOrFullTime(); return; }
   }
   playerControl(dt);
   for (const p of azure) if (p !== controlled) aiAct(p, dt);
@@ -377,73 +725,131 @@ function stepOnce(dt) {
   updateConfetti(dt);
   updateScore();
 }
+function halfOrFullTime() {
+  if (state.half === 1) showHalfTime();
+  else if (state.score[0] === state.score[1]) startPenalties();
+  else endMatch(false);
+}
 function nearGoal() { return ball.x < 90 || ball.x > W - 90; }
 function updateConfetti(dt) {
-  for (const c of state.confetti) { c.x += c.vx*dt; c.y += c.vy*dt; c.vy += 0.25*dt; c.life -= dt*0.02; }
+  for (const c of state.confetti) { c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 0.25 * dt; c.life -= dt * 0.02; }
   state.confetti = state.confetti.filter(c => c.life > 0 && c.y < H + 20);
 }
 
 function draw() {
-  // pitch stripes
+  // striped grass
   for (let i = 0; i < 12; i++) {
     ctx.fillStyle = i % 2 ? '#2a7d40' : '#319149';
     ctx.fillRect(i * 80, 0, 80, H);
   }
-  // lines
-  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
-  ctx.strokeRect(14, 14, W-28, H-28);
-  ctx.beginPath(); ctx.moveTo(W/2, 14); ctx.lineTo(W/2, H-14); ctx.stroke();
-  ctx.beginPath(); ctx.arc(W/2, H/2, 70, 0, Math.PI*2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(W/2, H/2, 4, 0, Math.PI*2); ctx.fillStyle = '#fff'; ctx.fill();
-  // penalty boxes
-  ctx.strokeRect(14, H/2-130, 120, 260); ctx.strokeRect(W-134, H/2-130, 120, 260);
-  ctx.strokeRect(14, H/2-70, 48, 140); ctx.strokeRect(W-62, H/2-70, 48, 140);
-  // goals
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, H/2-GOAL_HALF, 14, GOAL_W);
-  ctx.fillRect(W-14, H/2-GOAL_HALF, 14, GOAL_W);
-  ctx.fillStyle = '#e8e8e8';
-  ctx.fillRect(0, H/2-GOAL_HALF, 4, GOAL_W);
-  ctx.fillRect(W-4, H/2-GOAL_HALF, 4, GOAL_W);
-  // crowd dots around the edge
-  for (let i = 0; i < 120; i++) {
-    const x = (i * 97) % W, y = (i < 60) ? 4 : H - 4;
-    ctx.fillStyle = ['#ff5a5a','#ffd94d','#4da3ff','#fff','#7CFC00'][i % 5];
+  // crowd dots around the edge (density scales with crowd noise)
+  const nDots = 120 + Math.round(state.crowd * 120);
+  for (let i = 0; i < nDots; i++) {
+    const x = (i * 97) % W, y = (i < nDots / 2) ? 4 : H - 4;
+    ctx.fillStyle = ['#ff5a5a', '#ffd94d', '#4da3ff', '#fff', '#7CFC00'][i % 5];
     ctx.fillRect(x, y, 4, 4);
   }
-  // players
-  for (const p of [...crimson, ...azure]) drawPlayer(p);
-  // control ring
-  if (state.phase === 'play') {
-    ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(controlled.x, controlled.y, 20, 0, Math.PI*2); ctx.stroke();
+  // pitch lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
+  ctx.strokeRect(14, 14, W - 28, H - 28);
+  ctx.beginPath(); ctx.moveTo(W / 2, 14); ctx.lineTo(W / 2, H - 14); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W / 2, H / 2, 70, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W / 2, H / 2, 4, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+  // penalty boxes + arcs, six-yard boxes, penalty spots
+  ctx.strokeRect(14, H / 2 - 130, 120, 260); ctx.strokeRect(W - 134, H / 2 - 130, 120, 260);
+  ctx.strokeRect(14, H / 2 - 70, 48, 140); ctx.strokeRect(W - 62, H / 2 - 70, 48, 140);
+  ctx.beginPath(); ctx.arc(14 + 96, H / 2, 70, -Math.PI / 3.2, Math.PI / 3.2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W - 14 - 96, H / 2, 70, Math.PI - Math.PI / 3.2, Math.PI + Math.PI / 3.2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(14 + 96, H / 2, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(W - 14 - 96, H / 2, 4, 0, Math.PI * 2); ctx.fill();
+  // corner arcs
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(14, 14, 18, 0, Math.PI / 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W - 14, 14, 18, Math.PI / 2, Math.PI); ctx.stroke();
+  ctx.beginPath(); ctx.arc(14, H - 14, 18, -Math.PI / 2, 0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W - 14, H - 14, 18, Math.PI, Math.PI * 1.5); ctx.stroke();
+  ctx.lineWidth = 3;
+  // goals with nets
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, H / 2 - GOAL_HALF, 14, GOAL_W);
+  ctx.fillRect(W - 14, H / 2 - GOAL_HALF, 14, GOAL_W);
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1;
+  for (let gy = H / 2 - GOAL_HALF; gy <= H / 2 + GOAL_HALF; gy += 15) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(14, gy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W - 14, gy); ctx.lineTo(W, gy); ctx.stroke();
   }
-  // charge bar
+  for (let gx = 3; gx < 14; gx += 5) {
+    ctx.beginPath(); ctx.moveTo(gx, H / 2 - GOAL_HALF); ctx.lineTo(gx, H / 2 + GOAL_HALF); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W - gx, H / 2 - GOAL_HALF); ctx.lineTo(W - gx, H / 2 + GOAL_HALF); ctx.stroke();
+  }
+  ctx.lineWidth = 3;
+  // players (crimson first so azure draws on top)
+  for (const p of [...crimson, ...azure]) drawPlayer(p);
+  // control ring + stamina bar under controlled player
+  if (state.phase === 'play' || state.phase === 'penalty') {
+    ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(controlled.x, controlled.y, 20, 0, Math.PI * 2); ctx.stroke();
+    const sw = 40, sx = controlled.x - sw / 2, sy = controlled.y + 22;
+    ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(sx - 1, sy - 1, sw + 2, 7);
+    ctx.fillStyle = controlled.stamina > 50 ? '#7CFC00' : controlled.stamina > 25 ? '#ffd94d' : '#ff5252';
+    ctx.fillRect(sx, sy, sw * controlled.stamina / 100, 5);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 8px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('STAMINA', controlled.x, sy + 15);
+  }
+  // pass-target indicator: dashed line from ball to mouse when you have the ball
+  if (state.phase === 'play' && dist(controlled, ball) < 40) {
+    ctx.strokeStyle = 'rgba(255,217,77,0.85)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(ball.x, ball.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ffd94d'; ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 4, 0, Math.PI * 2); ctx.fill();
+  }
+  // charge bar with power %
   if (charging) {
-    ctx.fillStyle = '#000'; ctx.fillRect(controlled.x - 25, controlled.y - 34, 50, 8);
+    ctx.fillStyle = '#000'; ctx.fillRect(controlled.x - 25, controlled.y - 38, 50, 8);
     ctx.fillStyle = charge > 0.66 ? '#ff5252' : '#ffd94d';
-    ctx.fillRect(controlled.x - 24, controlled.y - 33, 48 * charge, 6);
+    ctx.fillRect(controlled.x - 24, controlled.y - 37, 48 * charge, 6);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('POWER ' + Math.round(charge * 100) + '%', controlled.x, controlled.y - 42);
   }
   // ball
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#222'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(ball.x, ball.y, 3.5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(ball.x, ball.y, 3.5, 0, Math.PI * 2); ctx.fill();
   // confetti
   for (const c of state.confetti) { ctx.fillStyle = c.c; ctx.fillRect(c.x, c.y, 5, 5); }
   // paused
   if (state.paused && state.phase === 'play') {
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 40px Arial'; ctx.textAlign = 'center';
-    ctx.fillText('PAUSED — press P to resume', W/2, H/2);
+    ctx.fillText('PAUSED — press P to resume', W / 2, H / 2);
   }
+  drawRadar();
 }
 function drawPlayer(p) {
-  ctx.beginPath(); ctx.arc(p.x, p.y, 14, 0, Math.PI*2);
+  ctx.beginPath(); ctx.arc(p.x, p.y, 14, 0, Math.PI * 2);
   ctx.fillStyle = p.color; ctx.fill();
   ctx.strokeStyle = p.role === 'GK' ? '#ffd94d' : 'rgba(0,0,0,0.5)'; ctx.lineWidth = 2.5; ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(p.role, p.x, p.y + 0.5);
+  ctx.fillText(String(p.num), p.x, p.y + 0.5);
   ctx.textBaseline = 'alphabetic';
+  ctx.font = '9px Arial'; ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.fillText(p.name.split(' ')[0], p.x, p.y + 24);
+}
+function drawRadar() {
+  const sx = 170 / W, sy = 106 / H;
+  rctx.fillStyle = '#0a3d1c'; rctx.fillRect(0, 0, 170, 106);
+  rctx.strokeStyle = 'rgba(255,255,255,0.8)'; rctx.lineWidth = 1;
+  rctx.strokeRect(2, 2, 166, 102);
+  rctx.beginPath(); rctx.moveTo(85, 2); rctx.lineTo(85, 104); rctx.stroke();
+  rctx.beginPath(); rctx.arc(85, 53, 12, 0, Math.PI * 2); rctx.stroke();
+  for (const p of [...azure, ...crimson]) {
+    rctx.fillStyle = p.color;
+    rctx.beginPath(); rctx.arc(p.x * sx, p.y * sy, 3.5, 0, Math.PI * 2); rctx.fill();
+  }
+  rctx.fillStyle = '#fff';
+  rctx.beginPath(); rctx.arc(ball.x * sx, ball.y * sy, 3, 0, Math.PI * 2); rctx.fill();
+  rctx.fillStyle = '#ffd94d'; rctx.font = 'bold 8px Arial'; rctx.textAlign = 'left';
+  rctx.fillText('RADAR', 5, 11);
 }
 
 let last = 0;
@@ -455,9 +861,18 @@ function loop(ts) {
 }
 requestAnimationFrame(loop);
 
+// menu option selection
+document.querySelectorAll('.optrow').forEach(row => {
+  row.addEventListener('click', e => {
+    if (!e.target.classList.contains('opt')) return;
+    row.querySelectorAll('.opt').forEach(b => b.classList.remove('sel'));
+    e.target.classList.add('sel');
+  });
+});
+
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
-  if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
   keys[k] = true;
   if (k === 'p' && state.phase === 'play') { state.paused = !state.paused; setMsg(state.paused ? 'Paused.' : 'Back on!'); }
   if (k === 'r') startMatch();
@@ -475,18 +890,23 @@ cv.addEventListener('mousedown', e => {
   mouse.clicked = true; mouse.down = true;
 });
 window.addEventListener('mouseup', () => { mouse.down = false; });
-$('startBtn').addEventListener('click', startMatch);
-$('restartBtn').addEventListener('click', startMatch);
-$('againBtn').addEventListener('click', startMatch);
+$('menuKickoff').addEventListener('click', () => startMatch());
+$('startBtn').addEventListener('click', () => startMatch());
+$('restartBtn').addEventListener('click', () => startMatch());
+$('againBtn').addEventListener('click', () => startMatch());
+$('halfBtn').addEventListener('click', startSecondHalf);
 updateScore();
 draw();
 
 // Test/debug hooks (used by headless playtests; harmless in play)
-window.__game = { state, ball, azure, crimson,
+window.__game = { state, ball, azure, crimson, pen, settings,
   get controlled() { return controlled; },
   start: startMatch,
   setTime: s => { state.time = s; },
   kickoff: () => resetPositions(0),
+  startPenalties,
+  halfTime: showHalfTime,
+  secondHalf: startSecondHalf,
 };
 </script>
 </body>
