@@ -10,53 +10,94 @@ A complete, original 4v4 top-down arcade soccer game built for the make.fun boun
 $100, 50 places, ends Dec 8 2026 16:00 UTC).
 
 One self-contained file: `game/index.html` (inline CSS + JS, no external
-requests, no assets). Open it in a desktop browser and press **Kick Off**.
+requests, no assets). Open it in a desktop browser, pick your match setup,
+and press **KICK OFF**.
 
 ## How to play
 
-You are **Azure** (blue), attacking the goal on the right. Crimson (red)
-attacks the goal on the left.
+You are **Azure Waves** (blue), attacking the goal on the right. **Crimson Blaze**
+(red) attacks the goal on the left. The match is played at the **Neon Dome**
+under the floodlights.
 
 - **WASD / Arrow keys** — move (you control the blue player with the gold ring;
   control auto-switches to the blue outfield player nearest the ball)
-- **Space** — shoot at goal; hold to charge for more power
-- **Shift** — sprint
-- **Click** — pass toward the click, or shoot if you are in the attacking third
-- **P** — pause, **R** — restart the match
+- **Space** — shoot at goal; hold to charge the power bar (more power = faster shot)
+- **Shift** — sprint (drains the stamina bar under your player; standing still refills it)
+- **Click** — pass toward the click (a dashed target line shows where the pass goes),
+  or shoot if you are in the attacking third
+- **P** — pause, **R** — restart match
 
 ## The match
 
-- 90-second match clock with a live scoreboard. The match ends at full time
-  with a result screen (win / draw / loss) and a Play Again button.
-- If time expires while an attack is still live, up to 3 seconds of stoppage
-  time are played so the final attack can finish.
-- After every goal there is a short celebration (confetti + message) and the
-  conceding team kicks off again.
+- **Pre-match menu:** difficulty (Amateur / Pro / World Class), match length
+  (60s / 90s / 120s), and your formation (1-2-1 Balanced, 1-1-2 Attacking,
+  2-1-0 Defensive).
+- **Two halves** with a half-time break (score + stats so far, then start the 2nd half).
+  Up to 3 seconds of stoppage time per half lets a final attack finish.
+- **Penalty shootout** if the match is level at full time: 5 kicks each,
+  then sudden death. Your kicks: click inside the goal to aim — the keeper
+  dives. Then watch your keeper face Crimson's kicks.
+- After every goal there is a full-screen **GOAL!** banner with the scorer's
+  name, shirt number, match minute and shot speed (km/h), plus confetti and a
+  crowd surge. The conceding team kicks off again.
+- Corners are taken when the ball crosses the goal line outside the goal mouth.
 - Score twice in a row for a **Golden Boot** streak cheer.
+
+## Broadcast presentation
+
+- Scoreboard with team badges, half indicator (1ST / 2ND HALF / PENALTIES)
+  and a match clock in minutes (90' scale).
+- **LUMEN TV commentary ticker** under the pitch with live events
+  (kick-off, goals with scorer + speed, corners, half time, penalties, full time).
+- **Radar minimap** bottom-right showing all players and the ball.
+- **Full-time stats panel:** possession, shots (on target), passes completed,
+  corners, saves, goal scorers list and **Man of the Match**.
 
 ## The teams
 
+- **Azure Waves** — 1 Kai Voss (GK), 4 Leo Marsh, 8 Nico Reed, 9 Finn Hale.
+- **Crimson Blaze** — 1 Max Stone (GK), 5 Rex Cole, 7 Ash Volt, 10 Zed Blaze.
 - 4 players each: goalkeeper, defender, midfielder, forward.
 - AI teammates hold formation, chase loose balls, pass upfield and shoot
   from range; the goalkeeper tracks the ball and dives to clear danger.
-- Crimson AI does the same, so matches swing both ways.
+- Crimson AI does the same, so matches swing both ways. Difficulty changes
+  Crimson's speed and shooting.
+
+## The stadium
+
+Striped grass, full markings (centre circle + spot, penalty boxes and arcs,
+penalty spots, six-yard boxes, corner arcs), goal nets, crowd dots around the
+pitch that swell when a goal goes in, and fictional sponsor boards around the
+ground: NEON COLA, VOLT ENERGY, LUMEN TV, PIXEL AIR, ORBIT BANK.
 
 ## Playtest results (headless, Playwright bot)
 
-- No console errors in any run. No external JS/CSS.
-- Final balance run, 8 × 30-second matches: Azure won 5, lost 1, drew 2
-  (goals 6–1). A full 90-second unattended match ended at full time after
-  91.1 s of wall time with a result screen.
-- Earlier runs caught and fixed a real bug: goal credit was swapped
+- No console errors in any run. No external requests.
+- Menu → kick-off → 1st half → half-time → 2nd half → full time verified;
+  forced-goal run showed the GOAL! banner ("Finn Hale (#9, Azure Waves) • 5' • 118 km/h")
+  and play resumed at 1–0.
+- Penalty shootout verified end-to-end (forced 1–1 at the end of the 2nd half):
+  user kicks by clicking in the goal, AI kicks automatic, shootout finished
+  3–3 on kicks / 4–4 overall in one run. Sudden death verified deterministically:
+  a level 4–4 after round 5 advanced to round 6 instead of ending in a draw.
+  Two playtest bugs found and fixed along the way: the shootout used to end
+  tied after 5 rounds, and completed passes were never counted.
+- Stamina verified: sprinting with Shift dropped the controlled player's
+  stamina from 100 to ~53 in 2.5 s.
+- Balance, 3 × 60-second Pro matches (random-input bot): 3–4, 2–4, 1–0 —
+  goals on both sides in every match. A final full match ended 4–3 on
+  penalties with sane stats (shots 2–0, passes 1/1 – 19/25, corners 0–0,
+  saves 2–1).
+- Earlier v1 runs caught and fixed a real bug: goal credit was swapped
   (right-goal entries were credited to Crimson); the goalkeeper and AI
   shooting were then rebalanced across three further 8-round runs.
 
 ## Screenshots
 
-- `screenshots/1-start.png` — kick-off
-- `screenshots/2-play.png` — mid-match play
-- `screenshots/3-end.png` — full-time result screen
-- `screenshots/4-goal.png` — goal moment with confetti
+- `screenshots/1-menu.png` — pre-match menu (difficulty / length / formation)
+- `screenshots/2-play.png` — mid-match play (radar, stamina bar, ticker)
+- `screenshots/3-goal.png` — GOAL! banner with scorer, minute and shot speed
+- `screenshots/4-fulltime.png` — full-time stats after a penalty shootout
 
 All are real renders of the game's own code, 1280×900, each under 256 KiB.
 
