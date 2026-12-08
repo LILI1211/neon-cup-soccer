@@ -49,6 +49,11 @@ under the floodlights.
   end smaller, the near end full size — with tiered stands, a coloured crowd
   dot-matrix, floodlight towers and an evening sky framing the scene. Game logic
   still runs in flat coordinates; only the rendering is projected.
+- **Humanoid players (v4):** every player is a little person — head with hair,
+  team-colour jersey with the shirt number on the chest, shorts, and legs that
+  stride while running and plant when idle. Goalkeepers wear a distinct kit
+  (yellow for Azure, green for Crimson) so they read instantly. Sprinting
+  players leave humanoid-shaped afterimages.
 - **Soft shadows** under every player and the ball; the ball spins and leaves a
   motion trail that grows with shot power; sprinting players leave faint afterimages.
 - **Close-up camera:** on every goal and during penalties the camera cuts to a low
@@ -90,6 +95,13 @@ ground: NEON COLA, VOLT ENERGY, LUMEN TV, PIXEL AIR, ORBIT BANK.
 
 ## Playtest results (headless, Playwright bot)
 
+- **v4 playtest (headless Chrome via CDP, 21 checks, all passed):** humanoid
+  players render as little people (head, jersey with number, shorts, striding
+  legs); run-cycle animation advances while moving; goalkeepers wear distinct
+  kits (yellow Kai, green Max). Menu → kick-off → goals on both sides →
+  half-time → 2nd half → full time with trophy → penalty shootout to a
+  decision → R restart all verified, no page exceptions. Screenshots visually
+  inspected: players read as people, not circles.
 - No console errors in any run. No external requests.
 - Menu → kick-off → 1st half → half-time → 2nd half → full time verified;
   forced-goal run showed the GOAL! banner ("Finn Hale (#9, Azure Waves) • 5' • 118 km/h")
@@ -113,11 +125,11 @@ ground: NEON COLA, VOLT ENERGY, LUMEN TV, PIXEL AIR, ORBIT BANK.
 ## Screenshots
 
 - `screenshots/1-menu.png` — pre-match menu (difficulty / length / formation)
-- `screenshots/2-play.png` — mid-match play (radar, stamina bar, ticker)
+- `screenshots/2-play.png` — mid-match play (humanoid players, radar, stamina bar, ticker)
 - `screenshots/3-goal.png` — GOAL! banner with scorer, minute and shot speed
 - `screenshots/4-fulltime.png` — full-time stats after a penalty shootout
 
-All are real renders of the game's own code, 1280×900, each under 256 KiB.
+All are real renders of the game's own code, 1000×1000, each under 256 KiB.
 
 ## Run it
 
