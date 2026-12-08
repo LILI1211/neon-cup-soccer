@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Neon Cup Soccer 3D — Azure Waves vs Crimson Blaze | Neon Dome</title>
+<title>Neon Cup Soccer v4 — Humanoid Players | Neon Dome</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -92,7 +92,7 @@
 <body>
 <div id="wrap">
   <h1>⚽ NEON CUP <span class="blue">AZURE WAVES</span> vs <span class="red">CRIMSON BLAZE</span></h1>
-  <div id="sub">Neon Dome &bull; 3D broadcast camera &bull; Two halves, penalties if level &bull; You are Azure Waves (blue)</div>
+  <div id="sub">Neon Dome &bull; 3D broadcast camera &bull; Humanoid players &bull; Two halves, penalties if level &bull; You are Azure Waves (blue)</div>
   <div id="scorebar">
     <span class="team blue"><span class="badge blue">AZU</span>AZURE WAVES</span>
     <span class="score" id="score">0 – 0</span>
@@ -111,7 +111,7 @@
     <div id="menuOverlay">
       <h2>⚽ NEON CUP</h2>
       <div class="teams-line"><span style="color:#4da3ff">AZURE WAVES</span> vs <span style="color:#ff5a5a">CRIMSON BLAZE</span></div>
-      <div class="stadium">🏟️ Neon Dome &bull; Night under the floodlights &bull; 4 v 4 &bull; 3D broadcast cam</div>
+      <div class="stadium">🏟️ Neon Dome &bull; Night under the floodlights &bull; 4 v 4 &bull; Humanoid players &bull; 3D broadcast cam</div>
       <h3>DIFFICULTY</h3>
       <div class="optrow" id="optDiff">
         <button class="opt sel" data-v="amateur">Amateur</button>
@@ -166,7 +166,8 @@
 </div>
 <script>
 "use strict";
-/* Neon Cup Soccer v3 — original 4v4 arcade soccer with a pseudo-3D broadcast camera.
+/* Neon Cup Soccer v4 — original 4v4 arcade soccer with a pseudo-3D broadcast camera
+   and humanoid players (head, jersey with number, shorts, running legs).
    Game logic still runs in flat 960x600 world coordinates; only the rendering is
    projected (tilted 35-50 degree broadcast view, trapezoid pitch). No external assets. */
 const cv = document.getElementById('game');
@@ -229,6 +230,12 @@ const SIDE_DOTS = [];
     SIDE_DOTS.push({ x, y, c: CROWD_COLORS[(rnd() * CROWD_COLORS.length) | 0], ph: rnd() * Math.PI * 2 });
   }
 })();
+
+/* ---- Humanoid player look: varied skin tones and hair per squad slot ---- */
+const SKINS = ['#f0c08c', '#e8b07e', '#d99e6f', '#c98d64'];
+const HAIRS = ['#2b2118', '#1a1a1a', '#4a2f18', '#6b3a1f'];
+/* Goalkeepers wear a distinct kit so they read instantly: yellow (Azure) / green (Crimson) */
+const GK_KITS = ['#ffd94d', '#39d353'];
 
 const TEAMS = [
   { name: 'Azure Waves', short: 'AZU', color: '#3f8cff',
@@ -350,6 +357,7 @@ function makeTeam(team, dir) {
   ];
   return defs.map((d, i) => ({
     team, color: t.color, role: d.role, num: t.players[i].n, name: t.players[i].name,
+    skin: SKINS[i % SKINS.length], hair: HAIRS[i % HAIRS.length], anim: 0,
     x: base + (d.role === 'GK' ? (dir > 0 ? -30 : 30) : dir * d.dx),
     y: H/2 + d.dy, vx: 0, vy: 0,
     speed: d.sp * diffMul * (team === 1 ? 1 : 1),
@@ -903,6 +911,8 @@ function stepOnce(dt) {
   state.time -= dt / 60;
   if (state.lastTouch >= 0) state.poss[state.lastTouch] += dt / 60;
   for (const p of [...azure, ...crimson]) if (p.cd > 0) p.cd -= dt / 60;
+  // run-cycle phase: legs stride with speed, plant when idle
+  for (const p of [...azure, ...crimson]) p.anim = (p.anim || 0) + Math.hypot(p.vx, p.vy) * dt * 0.35;
   for (let i = 0; i < 2; i++) if (state.saveCd[i] > 0) state.saveCd[i] -= dt / 60;
   state.crowd = Math.max(0.3, state.crowd - dt * 0.002);
   for (const g of state.ghosts) g.life -= dt * 0.03;
@@ -1057,13 +1067,9 @@ function draw() {
   ctx.save();
   ctx.translate(fp[0], fp[1]); ctx.scale(cam.zoom, cam.zoom); ctx.translate(-fp[0], -fp[1]);
   drawPitch();
-  // sprint afterimages
+  // sprint afterimages (humanoid silhouettes)
   for (const g of state.ghosts) {
-    const p = proj(g.x, g.y);
-    ctx.fillStyle = g.color;
-    ctx.globalAlpha = g.life * 0.3;
-    ctx.beginPath(); ctx.arc(p[0], p[1], 14 * pscale(g.y), 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1;
+    drawHumanoid({ x: g.x, y: g.y, vx: 0, vy: 0, color: g.color, role: 'MF', num: 0, name: '', team: 0, anim: 0 }, g.life * 0.3);
   }
   // players (crimson first so azure draws on top)
   for (const p of [...crimson, ...azure]) drawPlayer(p);
@@ -1073,7 +1079,7 @@ function draw() {
     const s = pscale(controlled.y);
     ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(cp[0], cp[1], 20 * s, 0, Math.PI * 2); ctx.stroke();
-    const sw = 40 * s, sx = cp[0] - sw / 2, sy = cp[1] + 22 * s;
+    const sw = 40 * s, sx = cp[0] - sw / 2, sy = cp[1] + 28 * s;
     ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(sx - 1, sy - 1, sw + 2, 7);
     ctx.fillStyle = controlled.stamina > 50 ? '#7CFC00' : controlled.stamina > 25 ? '#ffd94d' : '#ff5252';
     ctx.fillRect(sx, sy, sw * controlled.stamina / 100, 5);
@@ -1092,11 +1098,11 @@ function draw() {
   if (charging) {
     const cp = proj(controlled.x, controlled.y);
     const s = pscale(controlled.y);
-    ctx.fillStyle = '#000'; ctx.fillRect(cp[0] - 25 * s, cp[1] - 38 * s, 50 * s, 8);
+    ctx.fillStyle = '#000'; ctx.fillRect(cp[0] - 25 * s, cp[1] - 52 * s, 50 * s, 8);
     ctx.fillStyle = charge > 0.66 ? '#ff5252' : '#ffd94d';
-    ctx.fillRect(cp[0] - 24 * s, cp[1] - 37 * s, 48 * s * charge, 6);
+    ctx.fillRect(cp[0] - 24 * s, cp[1] - 51 * s, 48 * s * charge, 6);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'center';
-    ctx.fillText('POWER ' + Math.round(charge * 100) + '%', cp[0], cp[1] - 42 * s);
+    ctx.fillText('POWER ' + Math.round(charge * 100) + '%', cp[0], cp[1] - 56 * s);
   }
   // ball: trail (longer when the shot is harder), spin patch, shadow
   const replaying = state.phase === 'goal' && state.replay && state.goalTimer >= 0.9;
@@ -1146,19 +1152,77 @@ function draw() {
   }
   drawRadar();
 }
-function drawPlayer(p) {
-  drawShadow(p.x, p.y, 14);
+/* ---- Humanoid player: head + jersey (number on chest) + shorts + striding legs.
+   Drawn upright in screen space, feet planted on the projected point, so the
+   little players read as people from the tilted broadcast camera. ---- */
+function drawHumanoid(p, silhouette) {
   const s = pscale(p.y);
   const pt = proj(p.x, p.y);
-  ctx.beginPath(); ctx.arc(pt[0], pt[1], 14 * s, 0, Math.PI * 2);
-  ctx.fillStyle = p.color; ctx.fill();
-  ctx.strokeStyle = p.role === 'GK' ? '#ffd94d' : 'rgba(0,0,0,0.5)'; ctx.lineWidth = 2.5; ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.max(8, Math.round(11 * s)) + 'px Arial';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(String(p.num), pt[0], pt[1] + 0.5);
-  ctx.textBaseline = 'alphabetic';
-  ctx.font = Math.max(7, Math.round(9 * s)) + 'px Arial'; ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  ctx.fillText(p.name.split(' ')[0], pt[0], pt[1] + 24 * s);
+  const lean = clamp((p.vx || 0) * 0.6, -3, 3) * s;
+  const speed = Math.hypot(p.vx || 0, p.vy || 0);
+  const moving = speed > 0.4;
+  const ph = p.anim || 0;
+  const swing = moving ? Math.sin(ph) : 0;
+  const swing2 = moving ? Math.sin(ph + Math.PI) : 0;
+  const kit = p.role === 'GK' ? GK_KITS[p.team] : p.color;
+  const numColor = p.role === 'GK' ? '#20301f' : '#fff';
+  const hx = pt[0], fy = pt[1];
+  const hipY = fy - 14 * s, shY = fy - 30 * s, headY = fy - 36 * s;
+  drawShadow(p.x, p.y, 15);
+  ctx.save();
+  if (silhouette) ctx.globalAlpha = silhouette;
+  ctx.lineCap = 'round';
+  // legs: dark kit, alternating stride, boots planted on the grass
+  const fAx = hx - 5 * s + swing * 4 * s, fAy = fy - Math.max(0, swing) * 4 * s;
+  const fBx = hx + 5 * s + swing2 * 4 * s, fBy = fy - Math.max(0, swing2) * 4 * s;
+  ctx.strokeStyle = silhouette ? p.color : '#20242c';
+  ctx.lineWidth = Math.max(2.5, 4.5 * s);
+  ctx.beginPath(); ctx.moveTo(hx - 3 * s, hipY); ctx.lineTo(fAx, fAy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hx + 3 * s, hipY); ctx.lineTo(fBx, fBy); ctx.stroke();
+  ctx.fillStyle = silhouette ? p.color : '#111';
+  ctx.beginPath(); ctx.ellipse(fAx, fAy, 3.5 * s, 2.2 * s, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(fBx, fBy, 3.5 * s, 2.2 * s, 0, 0, Math.PI * 2); ctx.fill();
+  // arms: sleeves swing opposite the legs
+  ctx.strokeStyle = silhouette ? p.color : kit;
+  ctx.lineWidth = Math.max(2, 3.5 * s);
+  const shLx = hx - 8 * s + lean, shRx = hx + 8 * s + lean;
+  ctx.beginPath(); ctx.moveTo(shLx, shY + 3 * s); ctx.lineTo(shLx - 3 * s - swing2 * 3 * s, shY + 13 * s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(shRx, shY + 3 * s); ctx.lineTo(shRx + 3 * s + swing * 3 * s, shY + 13 * s); ctx.stroke();
+  // torso: jersey ellipse, slight lean into the run
+  ctx.fillStyle = silhouette ? p.color : kit;
+  ctx.beginPath(); ctx.ellipse(hx + lean, fy - 22 * s, 8 * s, 9.5 * s, 0, 0, Math.PI * 2); ctx.fill();
+  if (!silhouette) {
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  // shorts band at the hips
+  ctx.fillStyle = silhouette ? p.color : '#20242c';
+  ctx.beginPath(); ctx.ellipse(hx + lean * 0.5, hipY + 1 * s, 8.5 * s, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
+  if (!silhouette) {
+    // number on the chest
+    ctx.fillStyle = numColor;
+    ctx.font = 'bold ' + Math.max(8, Math.round(10 * s)) + 'px Arial';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(p.num), hx + lean, fy - 22 * s);
+    // head + hair cap
+    ctx.fillStyle = p.skin || '#f0c08c';
+    ctx.beginPath(); ctx.arc(hx + lean, headY, 5.5 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = p.hair || '#2b2118';
+    ctx.beginPath(); ctx.arc(hx + lean, headY - 1 * s, 5.5 * s, Math.PI, 0); ctx.fill();
+    ctx.textBaseline = 'alphabetic';
+    // first name under the feet, outlined so it reads over the grass
+    ctx.font = Math.max(7, Math.round(9 * s)) + 'px Arial';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+    ctx.strokeText(p.name.split(' ')[0], hx, fy + 17 * s);
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.fillText(p.name.split(' ')[0], hx, fy + 17 * s);
+  } else {
+    // silhouette head, same colour as the body
+    ctx.beginPath(); ctx.arc(hx + lean, headY, 5.5 * s, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawPlayer(p) {
+  drawHumanoid(p, 0);
 }
 function drawRadar() {
   const sx = 170 / W, sy = 106 / H;
