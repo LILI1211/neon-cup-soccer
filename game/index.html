@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Neon Cup Soccer — Azure Waves vs Crimson Blaze | Neon Dome</title>
+<title>Neon Cup Soccer 3D — Azure Waves vs Crimson Blaze | Neon Dome</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,9 +30,10 @@
   #sponsors span:nth-child(3){ color:#ff9d9d; } #sponsors span:nth-child(4){ color:#b9f6a5; }
   #sponsors span:nth-child(5){ color:#e6c8ff; }
   canvas { background: #2e8b47; border: 3px solid #dfe8df; border-radius: 8px; display: block; margin: 0 auto; }
-  #controls { margin-top: 8px; font-size: 13px; color: #bfe6c8; line-height: 1.7; }
-  #controls b { color: #fff; }
-  button { font-size: 15px; padding: 6px 18px; margin: 6px 4px 0; border-radius: 8px; border: none;
+  #controls { margin-top: 8px; font-size: 14px; font-weight: bold; color: #fff; line-height: 1.7;
+    background: #12351f; border: 1px solid #2c5a3c; border-radius: 8px; padding: 8px 10px; }
+  #controls b { color: #ffd94d; }
+  button { font-size: 16px; padding: 10px 22px; margin: 6px 4px 0; border-radius: 8px; border: none;
     background: #ffd94d; color: #20301f; font-weight: bold; cursor: pointer; }
   button:hover { background: #ffe680; }
   button.opt { background: #1d4028; color: #cfe8d4; border: 2px solid #2c5a3c; font-size: 13px; padding: 6px 12px; margin: 3px; }
@@ -41,27 +42,44 @@
   canvas { width: 100%; height: auto; }
   #overlay, #menuOverlay, #halfOverlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: none;
     align-items: center; justify-content: center; flex-direction: column;
-    background: rgba(0,0,0,0.62); border-radius: 8px; z-index: 5; padding: 12px; }
+    background: rgba(0,0,0,0.62); border-radius: 8px; z-index: 5; padding: 12px;
+    animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   #menuOverlay { display: flex; background: rgba(4, 20, 10, 0.88); }
   #overlay h2, #halfOverlay h2 { font-size: 40px; margin-bottom: 8px; }
-  #menuOverlay h2 { font-size: 34px; margin-bottom: 2px; color: #ffd94d; }
-  #menuOverlay h3 { font-size: 15px; color: #9fd6ae; margin: 10px 0 2px; letter-spacing: 1px; }
+  #menuOverlay h2 { font-size: 30px; margin-bottom: 2px; color: #ffd94d; }
+  #menuOverlay h3 { font-size: 15px; color: #9fd6ae; margin: 5px 0 2px; letter-spacing: 1px; }
   #menuOverlay .optrow { margin-bottom: 2px; }
   #menuOverlay .teams-line { font-size: 18px; font-weight: bold; margin: 6px 0; }
   #menuOverlay .stadium { font-size: 13px; color: #bfe6c8; }
+  #fixtures { font-size: 12px; line-height: 1.75; background: rgba(0,0,0,0.45);
+    border: 1px solid #2c5a3c; border-radius: 8px; padding: 6px 16px; margin: 2px 0; text-align: left; }
+  #fixtures .now { color: #ffd94d; font-weight: bold; }
+  #fixtures .tag { display: inline-block; width: 24px; font-weight: bold; color: #9fd6ae; }
   #overlay p, #halfOverlay p { font-size: 19px; margin-bottom: 6px; }
+  #ovTrophy { font-size: 64px; line-height: 1; margin: 2px 0 6px; display: none; }
+  #ovNext { font-size: 14px !important; color: #9fd6ae; }
   #ovStats, #halfStats { font-size: 15px; line-height: 1.8; background: rgba(0,0,0,0.45);
     border: 1px solid #2c5a3c; border-radius: 8px; padding: 10px 22px; margin: 8px 0; text-align: left; }
   #ovStats b, #halfStats b { color: #ffd94d; }
   #goalBanner { position: absolute; left: 0; right: 0; top: 34%; display: none; z-index: 6;
-    text-align: center; pointer-events: none; }
+    text-align: center; pointer-events: none; animation: fadeIn .2s ease; }
   #goalBanner .big { font-size: 74px; font-weight: bold; color: #ffd94d; letter-spacing: 6px;
     text-shadow: 0 0 24px rgba(255,217,77,0.9), 0 4px 0 #7a5b00; }
   #goalBanner .scorer { font-size: 22px; font-weight: bold; background: rgba(0,0,0,0.65);
     display: inline-block; padding: 6px 18px; border-radius: 8px; margin-top: 4px; }
+  #replayTag { position: absolute; left: 12px; top: 10px; display: none; z-index: 6;
+    font-size: 14px; font-weight: bold; color: #fff; background: rgba(0,0,0,0.7);
+    border: 2px solid #ff5252; border-radius: 6px; padding: 4px 10px; pointer-events: none; }
+  #replayTag b { color: #ff5252; }
   #ticker { margin-top: 6px; background: #0a1f12; border: 1px solid #2c5a3c; border-radius: 6px;
-    font-size: 14px; color: #d8f0dd; padding: 6px 10px; text-align: left; min-height: 30px; }
+    font-size: 14px; color: #d8f0dd; padding: 6px 10px; text-align: left; min-height: 30px;
+    display: flex; align-items: center; gap: 8px; }
   #ticker b { color: #ffd94d; }
+  #tickerText { flex: 1; }
+  #dbMeter { white-space: nowrap; font-size: 12px; font-weight: bold; color: #ffd94d; display: flex; align-items: center; gap: 5px; }
+  #dbBar { display: inline-block; width: 70px; height: 8px; background: #000; border-radius: 4px; overflow: hidden; }
+  #dbFill { display: block; height: 100%; width: 20%; background: linear-gradient(90deg, #7CFC00, #ffd94d, #ff5252); }
   #radar { position: absolute; right: 10px; bottom: 10px; width: 170px; height: 106px;
     border: 2px solid rgba(255,255,255,0.7); border-radius: 6px; background: rgba(0,40,16,0.85); z-index: 4; }
   #penPanel { position: absolute; left: 50%; transform: translateX(-50%); top: 8px; z-index: 6; display: none;
@@ -74,7 +92,7 @@
 <body>
 <div id="wrap">
   <h1>⚽ NEON CUP <span class="blue">AZURE WAVES</span> vs <span class="red">CRIMSON BLAZE</span></h1>
-  <div id="sub">Neon Dome &bull; Two halves, penalties if level &bull; You are Azure Waves (blue)</div>
+  <div id="sub">Neon Dome &bull; 3D broadcast camera &bull; Two halves, penalties if level &bull; You are Azure Waves (blue)</div>
   <div id="scorebar">
     <span class="team blue"><span class="badge blue">AZU</span>AZURE WAVES</span>
     <span class="score" id="score">0 – 0</span>
@@ -89,10 +107,11 @@
     <canvas id="radar" width="170" height="106"></canvas>
     <div id="penPanel"><div class="t">PENALTY SHOOTOUT</div><div class="s" id="penScore">0 – 0</div><div class="i" id="penInfo">Your kick — click inside the goal to aim!</div></div>
     <div id="goalBanner"><div class="big">GOAL!</div><div class="scorer" id="goalScorer"></div></div>
+    <div id="replayTag"><b>● REC</b> REPLAY &bull; 0.35&times; SLOW-MO</div>
     <div id="menuOverlay">
       <h2>⚽ NEON CUP</h2>
       <div class="teams-line"><span style="color:#4da3ff">AZURE WAVES</span> vs <span style="color:#ff5a5a">CRIMSON BLAZE</span></div>
-      <div class="stadium">🏟️ Neon Dome &bull; Night under the floodlights &bull; 4 v 4</div>
+      <div class="stadium">🏟️ Neon Dome &bull; Night under the floodlights &bull; 4 v 4 &bull; 3D broadcast cam</div>
       <h3>DIFFICULTY</h3>
       <div class="optrow" id="optDiff">
         <button class="opt sel" data-v="amateur">Amateur</button>
@@ -111,8 +130,15 @@
         <button class="opt" data-v="attacking">1-1-2 Attacking</button>
         <button class="opt" data-v="defensive">2-1-0 Defensive</button>
       </div>
-      <button id="menuKickoff" style="font-size:18px; padding:10px 34px; margin-top:14px;">▶ KICK OFF</button>
-      <div style="font-size:12px; color:#9fd6ae; margin-top:8px;">WASD move &bull; hold Space to charge a shot &bull; Shift sprint &bull; Click to pass</div>
+      <h3>🏆 NEON CUP — ROAD TO THE FINAL</h3>
+      <div id="fixtures">
+        <div><span class="tag">QF</span>Solar Flare FC 3–1 Pixel Rovers</div>
+        <div><span class="tag">QF</span>Azure Waves 2–0 Neon Rovers</div>
+        <div class="now"><span class="tag">SF</span>Azure Waves vs Crimson Blaze — YOU ARE HERE ▶</div>
+        <div><span class="tag">F</span>Winner SF1 vs Solar Flare FC — Dec 9</div>
+      </div>
+      <button id="menuKickoff" style="font-size:20px; padding:14px 44px; margin-top:8px;">▶ KICK OFF</button>
+      <div style="font-size:12px; color:#9fd6ae; margin-top:4px;">WASD move &bull; hold Space to charge a shot &bull; Shift sprint &bull; Click to pass</div>
     </div>
     <div id="halfOverlay">
       <h2 id="halfTitle">HALF TIME</h2>
@@ -121,25 +147,28 @@
       <button id="halfBtn">▶ Start 2nd Half</button>
     </div>
     <div id="overlay">
+      <div id="ovTrophy">🏆</div>
       <h2 id="ovTitle">FULL TIME</h2>
       <p id="ovScore">0 – 0</p>
       <div id="ovStats"></div>
       <p id="ovText"></p>
+      <p id="ovNext"></p>
       <button id="againBtn">Play Again (R)</button>
     </div>
   </div>
-  <div id="ticker"><b>🎙️ LUMEN TV:</b> <span id="tickerText">Welcome to the Neon Dome — Azure Waves host Crimson Blaze under the lights.</span></div>
+  <div id="ticker"><b>🎙️ LUMEN TV:</b> <span id="tickerText">Welcome to the Neon Dome — Azure Waves host Crimson Blaze under the lights.</span><span id="dbMeter">🔊 <span id="dbVal">62</span> dB <span id="dbBar"><i id="dbFill"></i></span></span></div>
   <div id="controls">
-    <b>WASD / Arrow keys</b> move &nbsp;•&nbsp; hold <b>Space</b> to charge a shot (power bar) &nbsp;•&nbsp;
-    <b>Shift</b> sprint (drains stamina) &nbsp;•&nbsp; <b>Click</b> pass toward the click / shoot if close to goal<br>
-    <b>P</b> pause &nbsp;•&nbsp; <b>R</b> restart match &nbsp;•&nbsp; Goalkeeper auto-saves. Score twice in a row for a <b>Golden Boot</b> streak cheer!
+    <b>WASD / ←↑→↓</b> move &nbsp;•&nbsp; hold <b>Space</b> to shoot (power bar) &nbsp;•&nbsp;
+    <b>Shift</b> sprint &nbsp;•&nbsp; <b>Click</b> pass &nbsp;•&nbsp; <b>P</b> pause &nbsp;•&nbsp; <b>R</b> restart
   </div>
   <button id="startBtn">Kick Off</button>
   <button id="restartBtn">Restart Match</button>
 </div>
 <script>
 "use strict";
-/* Neon Cup Soccer v2 — original 4v4 top-down arcade soccer. No external assets. */
+/* Neon Cup Soccer v3 — original 4v4 arcade soccer with a pseudo-3D broadcast camera.
+   Game logic still runs in flat 960x600 world coordinates; only the rendering is
+   projected (tilted 35-50 degree broadcast view, trapezoid pitch). No external assets. */
 const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');
 const rcv = document.getElementById('radar');
@@ -147,6 +176,59 @@ const rctx = rcv.getContext('2d');
 const W = 960, H = 600;
 const GOAL_W = 150, GOAL_HALF = GOAL_W / 2, GOAL_DEPTH = 26;
 const $ = id => document.getElementById(id);
+
+/* ---- Pseudo-3D broadcast projection: far (top) edge is smaller, near edge full size ---- */
+const HORIZON = 150, PERSP = 0.75;
+function pscale(y) { return 0.55 + 0.45 * (y / H); }
+function proj(x, y) { const s = pscale(y); return [W / 2 + (x - W / 2) * s, HORIZON + y * PERSP]; }
+function unproj(sx, sy) {
+  let y = (sy - HORIZON) / PERSP;
+  y = clamp(y, 0, H);
+  const s = pscale(y);
+  return [clamp(W / 2 + (sx - W / 2) / s, 0, W), y];
+}
+/* ---- Broadcast camera: eases into a low close-up on goals and penalties ---- */
+const cam = { zoom: 1, fx: W / 2, fy: H / 2, tz: 1, tx: W / 2, ty: H / 2 };
+function camTarget(zoom, fx, fy) { cam.tz = zoom; cam.tx = fx; cam.ty = fy; }
+function camStep() {
+  cam.zoom += (cam.tz - cam.zoom) * 0.09;
+  cam.fx += (cam.tx - cam.fx) * 0.09;
+  cam.fy += (cam.ty - cam.fy) * 0.09;
+}
+
+/* ---- Crowd: precomputed dot-matrix stands (seeded, stable across frames) ---- */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const CROWD_COLORS = ['#ff5a5a', '#ffd94d', '#4da3ff', '#ffffff', '#7CFC00', '#ff9d9d', '#e6c8ff'];
+const CROWD = [];
+(function () {
+  const rnd = mulberry32(20261208);
+  for (let tier = 0; tier < 3; tier++) {
+    const y0 = 46 + tier * 34;
+    for (let i = 0; i < 220; i++) {
+      CROWD.push({ x: 8 + rnd() * 944, y: y0 + rnd() * 22,
+        c: CROWD_COLORS[(rnd() * CROWD_COLORS.length) | 0], ph: rnd() * Math.PI * 2 });
+    }
+  }
+})();
+const SIDE_DOTS = [];
+(function () {
+  const rnd = mulberry32(777);
+  for (let i = 0; i < 130; i++) {
+    const y = 170 + rnd() * 420;
+    const edge = 222 + (12 - 222) * (y - 158) / (592 - 158);
+    const side = rnd() < 0.5 ? 0 : 1;
+    const x = side === 0 ? 6 + rnd() * Math.max(10, edge - 16)
+      : W - 6 - rnd() * Math.max(10, edge - 16);
+    SIDE_DOTS.push({ x, y, c: CROWD_COLORS[(rnd() * CROWD_COLORS.length) | 0], ph: rnd() * Math.PI * 2 });
+  }
+})();
 
 const TEAMS = [
   { name: 'Azure Waves', short: 'AZU', color: '#3f8cff',
@@ -164,6 +246,49 @@ const FORMATIONS = {
   attacking: { DF:[70,-100],  MF:[230,140],  FW:[330,-20]  },
   defensive: { DF:[70,-140],  MF:[150,0],    FW:[220,140]  },
 };
+
+/* ---- Commentary lines: varied, no immediate repeats ---- */
+const GOAL_LINES = [
+  'GOAL! {name} rockets it in at {min}\' — {kmh} km/h, absolutely unstoppable! {score}.',
+  'GOAL! {name} finds the corner at {min}\'! The Dome erupts! {score}.',
+  'GOAL! What a finish from {name} at {min}\' — {kmh} km/h and the keeper had no chance! {score}.',
+  'GOAL! {name} curls it home at {min}\'! The crowd is on its feet! {score}.',
+  'GOAL! {name} smashes it in at {min}\' — {kmh} km/h of pure power! {score}.',
+  'GOAL! {name} slots it away at {min}\' — cool as you like! {score}.',
+];
+const SAVE_LINES = [
+  'What a save! {name} stretches full length to keep it out!',
+  'Huge stop by {name}! The keeper reads it perfectly!',
+  'Denied! {name} gets a strong hand to it!',
+  '{name} to the rescue — a brilliant reflex save!',
+];
+const CORNER_LINES = [
+  'Corner for {team} — {side} side, {min}\'. The big men come up!',
+  '{team} win a corner, {side} side at {min}\'. Can they make it count?',
+  'Corner kick, {team}, {min}\'. The Dome holds its breath…',
+  '{team} force another corner ({side}, {min}\'). Pressure building!',
+];
+const PEN_SCORE_LINES = [
+  'Penalty GOAL — {name} scores! Pens {score}.',
+  '{name} buries the penalty! Pens {score}.',
+  'Cool as ice — {name} converts from the spot! Pens {score}.',
+];
+const PEN_SAVE_LINES = [
+  'Penalty SAVED by {name}! Pens {score}.',
+  'The keeper wins! {name} guesses right! Pens {score}.',
+  'Saved! {name} stands tall from twelve yards! Pens {score}.',
+];
+let lastGoal = -1, lastSave = -1, lastCorner = -1, lastPenS = -1, lastPenV = -1;
+function pickLine(arr, last) {
+  let i = 0;
+  if (arr.length > 1) { do { i = (Math.random() * arr.length) | 0; } while (i === last); }
+  return { text: arr[i], idx: i };
+}
+function fillLine(t, m) {
+  return t.replace('{name}', m.name || '').replace('{team}', m.team || '')
+    .replace('{side}', m.side || '').replace('{min}', m.min || '')
+    .replace('{kmh}', m.kmh || '').replace('{score}', m.score || '');
+}
 
 const settings = { difficulty: 'amateur', length: 90, formation: 'balanced' };
 
@@ -187,13 +312,20 @@ const state = {
   lastShotKmh: 0, lastShotShooter: '',
   crowd: 0, // crowd noise level 0..1, spikes on goals
   started: false,
+  replay: null, // {trail:[{x,y}], t:0..1} during slow-mo replay
+  ballTrail: [], // recent ball positions for the trail + replay
+  ghosts: [], // sprint afterimages {x,y,color,life}
+  ghostTick: 0,
+  fireworks: 0, fwTimer: 0,
+  ballSpin: 0,
 };
 
 const ball = { x: W/2, y: H/2, vx: 0, vy: 0, r: 9 };
 const keys = {};
-let mouse = { x: W/2, y: H/2, clicked: false, down: false };
+let mouse = { x: W/2, y: H/2, sx: W/2, sy: H/2, clicked: false, down: false };
 let charge = 0, charging = false;
 let tickerLog = [];
+let nowMs = 0;
 
 function matchMinute() {
   const elapsed = (state.half - 1) * state.halfLen + (state.halfLen - Math.max(0, state.time));
@@ -258,12 +390,16 @@ function startMatch(overrides) {
   state.streak = 0; state.half = 1; state.time = state.halfLen; state.extra = 0;
   state.phase = 'play'; state.started = true; state.confetti = []; state.crowd = 0.4;
   state.lastTouch = -1; state.lastTouchPlayer = null;
+  state.replay = null; state.ballTrail = []; state.ghosts = []; state.fireworks = 0; state.fwTimer = 0;
   tickerLog = [];
   $('overlay').style.display = 'none';
   $('halfOverlay').style.display = 'none';
   $('menuOverlay').style.display = 'none';
   $('goalBanner').style.display = 'none';
+  $('replayTag').style.display = 'none';
   $('penPanel').style.display = 'none';
+  $('ovTrophy').style.display = 'none';
+  camTarget(1, W / 2, H / 2); cam.zoom = 1; cam.fx = W / 2; cam.fy = H / 2;
   resetPositions(0);
   setMsg('Kick off! 1st half — you control the blue player with the ring.');
   addTicker('Kick-off at the Neon Dome! Azure Waves (' + DIFF[settings.difficulty].label + ', ' +
@@ -279,6 +415,9 @@ function updateScore() {
   $('halfTag').textContent = state.phase === 'penalty' ? 'PENALTIES'
     : state.phase === 'menu' ? 'MENU'
     : state.half === 1 ? '1ST HALF' : '2ND HALF';
+  const db = Math.round(58 + state.crowd * 52 + Math.random() * 3);
+  $('dbVal').textContent = db;
+  $('dbFill').style.width = Math.min(100, Math.max(0, (db - 55) / 60 * 100)) + '%';
 }
 
 function nearestToBall(team) {
@@ -331,6 +470,8 @@ function aiAct(p, dt) {
       const towardOwnGoal = (p.team === 0 && ball.vx < -2) || (p.team === 1 && ball.vx > 2);
       if (incoming > 5 && towardOwnGoal && Math.abs(ball.y - H / 2) < GOAL_HALF + 40 && state.saveCd[p.team] <= 0) {
         state.saves[p.team]++; state.saveCd[p.team] = 2.5;
+        const l = pickLine(SAVE_LINES, lastSave); lastSave = l.idx;
+        addTicker(fillLine(l.text, { name: p.name }));
       }
       const ang = Math.atan2((p.team === 0 ? H/2 - 160 : H/2 + 160) - ball.y, (W/2 + (p.team === 0 ? 120 : -120)) - ball.x);
       kickBall(p, 10 + Math.random() * 2, ang, 'clear');
@@ -381,6 +522,13 @@ function playerControl(dt) {
     const l = Math.hypot(mx, my);
     p.vx = mx / l * sp; p.vy = my / l * sp;
     p.x += p.vx * dt; p.y += p.vy * dt;
+    if (wantSprint) {
+      state.ghostTick++;
+      if (state.ghostTick % 3 === 0) {
+        state.ghosts.push({ x: p.x, y: p.y, color: p.color, life: 1 });
+        if (state.ghosts.length > 8) state.ghosts.shift();
+      }
+    }
   } else { p.vx = 0; p.vy = 0; }
   p.x = clamp(p.x, 24, W - 24); p.y = clamp(p.y, 24, H - 24);
   const best = nearestToBall(azure);
@@ -418,6 +566,12 @@ function physics(dt) {
   ball.x += ball.vx * dt; ball.y += ball.vy * dt;
   ball.vx *= Math.pow(0.985, dt); ball.vy *= Math.pow(0.985, dt);
   if (Math.hypot(ball.vx, ball.vy) < 0.15) { ball.vx = 0; ball.vy = 0; }
+  state.ballSpin += Math.hypot(ball.vx, ball.vy) * 0.05 * dt;
+  const bspeed = Math.hypot(ball.vx, ball.vy);
+  if (bspeed > 1.5) {
+    state.ballTrail.push({ x: ball.x, y: ball.y });
+    if (state.ballTrail.length > 18) state.ballTrail.shift();
+  }
   if (ball.y < 12) { ball.y = 12; ball.vy = Math.abs(ball.vy) * 0.7; }
   if (ball.y > H - 12) { ball.y = H - 12; ball.vy = -Math.abs(ball.vy) * 0.7; }
   const inMouth = Math.abs(ball.y - H/2) < GOAL_HALF;
@@ -457,7 +611,8 @@ function cornerKick(attackingTeam, side) {
   ball.vx = 0; ball.vy = 0;
   const taker = nearestToBall(attackingTeam === 0 ? azure : crimson);
   if (taker) { taker.x = ball.x + (side === 'left' ? 26 : -26); taker.y = ball.y; }
-  addTicker('Corner for ' + TEAMS[attackingTeam].name + ' — ' + (nearTop ? 'top' : 'bottom') + ' side, ' + matchMinute() + "'.");
+  const l = pickLine(CORNER_LINES, lastCorner); lastCorner = l.idx;
+  addTicker(fillLine(l.text, { team: TEAMS[attackingTeam].name, side: nearTop ? 'top' : 'bottom', min: matchMinute() }));
 }
 
 function goalScored(side) {
@@ -471,17 +626,23 @@ function goalScored(side) {
   state.scorers.push({ name: scorer.name, team: side, min, kmh });
   state.goalsByPlayer[scorer.name] = (state.goalsByPlayer[scorer.name] || 0) + 1;
   state.crowd = 1;
+  // snapshot the shot path for the 0.35x slow-mo replay
+  state.replay = { trail: state.ballTrail.slice(), t: 0 };
+  state.ballTrail = [];
+  // low close-up camera on the goal that was just scored in
+  camTarget(1.65, side === 0 ? W - 40 : 40, H / 2);
   $('goalScorer').textContent = '⚽ ' + scorer.name + ' (#' + scorer.num + ', ' + TEAMS[side].name + ')  •  ' + min + "'  •  " + kmh + ' km/h';
   $('goalBanner').style.display = 'block';
+  const l = pickLine(GOAL_LINES, lastGoal); lastGoal = l.idx;
+  const scoreTxt = state.score[0] + '–' + state.score[1];
+  addTicker(fillLine(l.text, { name: scorer.name, min, kmh, score: scoreTxt }));
   if (side === 0) {
     state.streak++;
     setMsg(state.streak >= 2 ? '⚽ GOAL! Azure Waves again — Golden Boot streak x' + state.streak + '!' : '⚽ GOAL! Azure Waves score!');
-    addTicker('GOAL! ' + scorer.name + ' scores for Azure Waves at ' + min + "' — a " + kmh + ' km/h finish! ' + state.score[0] + '–' + state.score[1] + '.');
     burstConfetti(ball.x, ball.y, '#3f8cff');
   } else {
     state.streak = 0;
     setMsg('⚽ Goal for Crimson Blaze… shake it off, kick off again!');
-    addTicker('Goal for Crimson Blaze — ' + scorer.name + ' finishes at ' + min + "' (" + kmh + ' km/h). ' + state.score[0] + '–' + state.score[1] + '.');
     burstConfetti(ball.x, ball.y, '#ff5252');
   }
   beep(side === 0 ? 880 : 440);
@@ -552,15 +713,21 @@ function startSecondHalf() {
 function endMatch(penalty) {
   state.phase = 'over';
   const [a, b] = state.score;
-  $('ovTitle').textContent = penalty ? 'FULL TIME — PENALTIES' : 'FULL TIME';
+  const won = a > b;
+  $('ovTitle').textContent = penalty ? 'FULL TIME — PENALTIES' : (won ? '🏆 CHAMPIONS!' : 'FULL TIME');
   $('ovScore').textContent = 'Azure Waves ' + a + ' – ' + b + ' Crimson Blaze' +
     (penalty ? '  (pens ' + pen.score[0] + '–' + pen.score[1] + ')' : '');
   $('ovStats').innerHTML = statsHtml() +
     '<div style="margin-top:6px">⭐ Man of the Match: <b>' + manOfTheMatch() + '</b></div>';
-  $('ovText').textContent = a > b ? '🏆 Azure Waves win the Neon Cup!' : a < b ? 'Crimson Blaze take it this time. Rematch?' : 'A hard-fought draw!';
+  $('ovText').textContent = won ? '🏆 Azure Waves lift the Neon Cup!' : a < b ? 'Crimson Blaze take it this time. Rematch?' : 'A hard-fought draw!';
+  $('ovNext').textContent = won
+    ? 'Next fixture: NEON CUP FINAL — Azure Waves vs Solar Flare FC, Dec 9.'
+    : 'Cup run over — hit R for a rematch.';
+  $('ovTrophy').style.display = won ? 'block' : 'none';
   $('overlay').style.display = 'flex';
   $('penPanel').style.display = 'none';
-  setMsg(a > b ? '🏆 Azure Waves win!' : a < b ? 'Crimson Blaze win — hit R for a rematch.' : 'Draw! Hit R for a rematch.');
+  if (won) { state.fireworks = 5; state.fwTimer = 0; state.crowd = 1; }
+  setMsg(won ? '🏆 Azure Waves win the Neon Cup!' : a < b ? 'Crimson Blaze win — hit R for a rematch.' : 'Draw! Hit R for a rematch.');
   addTicker('Full time: Azure Waves ' + a + '–' + b + ' Crimson Blaze. Man of the match: ' + manOfTheMatch() + '.');
   beep(660);
   updateScore();
@@ -591,12 +758,14 @@ function setupPenaltyKick() {
     ball.x = W - 215; ball.y = H / 2; ball.vx = 0; ball.vy = 0;
     controlled = pen.shooter;
     $('penInfo').textContent = 'Round ' + pen.round + ' — YOUR kick: click inside the goal to aim!';
+    camTarget(1.5, W - 40, H / 2);
   } else {
     pen.shooter = crimson[3]; pen.gk = azure[0];
     pen.shooter.x = 240; pen.shooter.y = H / 2;
     pen.gk.x = 40; pen.gk.y = H / 2;
     ball.x = 215; ball.y = H / 2; ball.vx = 0; ball.vy = 0;
     $('penInfo').textContent = 'Round ' + pen.round + ' — Crimson kick: watch your keeper…';
+    camTarget(1.5, 40, H / 2);
   }
   $('penScore').textContent = pen.score[0] + ' – ' + pen.score[1];
   updateScore();
@@ -614,6 +783,7 @@ function takePenaltyKick(tx, ty) {
 function resolvePenaltyKick() {
   const scored = Math.abs(ball.y - pen.gk.y) > 32;
   const who = pen.turn === 'user' ? 0 : 1;
+  const scoreTxt = pen.score[0] + '–' + pen.score[1];
   if (scored) {
     pen.score[who]++;
     state.score[who]++;
@@ -622,12 +792,14 @@ function resolvePenaltyKick() {
     state.goalsByPlayer[scorer.name] = (state.goalsByPlayer[scorer.name] || 0) + 1;
     pen.result = 'GOAL!';
     burstConfetti(ball.x, ball.y, who === 0 ? '#3f8cff' : '#ff5252');
-    addTicker('Penalty GOAL — ' + scorer.name + ' scores! Pens ' + pen.score[0] + '–' + pen.score[1] + '.');
+    const l = pickLine(PEN_SCORE_LINES, lastPenS); lastPenS = l.idx;
+    addTicker(fillLine(l.text, { name: scorer.name, score: pen.score[0] + '–' + pen.score[1] }));
     beep(880);
   } else {
     pen.result = 'SAVED!';
     state.saves[1 - who]++;
-    addTicker('Penalty SAVED by ' + pen.gk.name + '! Pens ' + pen.score[0] + '–' + pen.score[1] + '.');
+    const l = pickLine(PEN_SAVE_LINES, lastPenV); lastPenV = l.idx;
+    addTicker(fillLine(l.text, { name: pen.gk.name, score: scoreTxt }));
     beep(440);
   }
   $('penScore').textContent = pen.score[0] + ' – ' + pen.score[1];
@@ -656,7 +828,7 @@ function stepPenalty(dt) {
   if (pen.stage === 'aim') {
     // keeper sways on the line; AI takes its kick automatically
     pen.gk.y = H / 2 + Math.sin(Date.now() / 300) * 12;
-    if (pen.turn === 'ai' && pen.t > 0.9) {
+    if (pen.turn === 'ai' && pen.t > 0.7) {
       takePenaltyKick(14, H / 2 + (Math.random() * 2 - 1) * (GOAL_HALF - 20));
     }
     if (mouse.clicked) {
@@ -678,7 +850,7 @@ function stepPenalty(dt) {
   }
   if (pen.stage === 'result') {
     updateConfetti(dt);
-    if (pen.t > 1.4) nextPenalty();
+    if (pen.t > 1.0) nextPenalty();
   }
 }
 
@@ -688,12 +860,33 @@ function step(dt) {
 }
 function stepOnce(dt) {
   if (state.phase === 'penalty') { stepPenalty(dt); return; }
+  if (state.phase === 'over') {
+    if (state.fireworks > 0) {
+      state.fireworks -= dt / 60;
+      state.fwTimer += dt / 60;
+      if (state.fwTimer > 0.25) {
+        state.fwTimer = 0;
+        burstConfetti(Math.random() * W, 60 + Math.random() * 160,
+          ['#ffd94d', '#ff5a5a', '#4da3ff', '#7CFC00'][(Math.random() * 4) | 0]);
+      }
+    }
+    state.crowd = Math.max(0.4, state.crowd - dt * 0.002);
+    updateConfetti(dt);
+    return;
+  }
   if (state.phase === 'goal') {
     state.goalTimer += dt / 60;
     state.crowd = Math.max(0.4, state.crowd - dt * 0.01);
     updateConfetti(dt);
-    if (state.goalTimer > 2.2) {
+    // banner first 0.9s, then 0.35x slow-mo replay of the shot, then resume
+    $('goalBanner').style.display = state.goalTimer < 0.9 ? 'block' : 'none';
+    $('replayTag').style.display = state.goalTimer >= 0.9 ? 'block' : 'none';
+    if (state.replay) state.replay.t = clamp((state.goalTimer - 0.9) / 1.5, 0, 1);
+    if (state.goalTimer > 2.4) {
       $('goalBanner').style.display = 'none';
+      $('replayTag').style.display = 'none';
+      state.replay = null;
+      camTarget(1, W / 2, H / 2);
       if (state.time <= 0 && state.half === 2) {
         if (state.score[0] === state.score[1]) startPenalties();
         else endMatch(false);
@@ -712,6 +905,8 @@ function stepOnce(dt) {
   for (const p of [...azure, ...crimson]) if (p.cd > 0) p.cd -= dt / 60;
   for (let i = 0; i < 2; i++) if (state.saveCd[i] > 0) state.saveCd[i] -= dt / 60;
   state.crowd = Math.max(0.3, state.crowd - dt * 0.002);
+  for (const g of state.ghosts) g.life -= dt * 0.03;
+  state.ghosts = state.ghosts.filter(g => g.life > 0);
   if (state.time <= 0) {
     state.time = 0;
     if (Math.hypot(ball.vx, ball.vy) < 0.5 && !nearGoal()) { halfOrFullTime(); return; }
@@ -736,87 +931,213 @@ function updateConfetti(dt) {
   state.confetti = state.confetti.filter(c => c.life > 0 && c.y < H + 20);
 }
 
-function draw() {
-  // striped grass
+/* ---- Drawing helpers: everything world-space goes through proj() ---- */
+function poly(pts, close) {
+  ctx.beginPath();
+  pts.forEach((pt, i) => { const s = proj(pt[0], pt[1]); if (i === 0) ctx.moveTo(s[0], s[1]); else ctx.lineTo(s[0], s[1]); });
+  if (close) ctx.closePath();
+}
+function linePts(pts) {
+  ctx.beginPath();
+  pts.forEach((pt, i) => { const s = proj(pt[0], pt[1]); if (i === 0) ctx.moveTo(s[0], s[1]); else ctx.lineTo(s[0], s[1]); });
+  ctx.stroke();
+}
+function circlePts(cx, cy, r, n) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+  return pts;
+}
+function arcPts(cx, cy, r, a0, a1, n) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+  return pts;
+}
+
+function drawStands() {
+  // evening sky
+  const sky = ctx.createLinearGradient(0, 0, 0, HORIZON);
+  sky.addColorStop(0, '#141d3a'); sky.addColorStop(0.55, '#3b2a4d'); sky.addColorStop(1, '#c96a2e');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, HORIZON);
+  // floodlight glow + towers
+  for (const lx of [70, W - 70]) {
+    const glow = ctx.createRadialGradient(lx, 42, 4, lx, 42, 90);
+    glow.addColorStop(0, 'rgba(255,244,200,0.85)'); glow.addColorStop(1, 'rgba(255,244,200,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(lx, 42, 90, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#888'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(lx, 46); ctx.lineTo(lx, HORIZON); ctx.stroke();
+    ctx.fillStyle = '#fff8d0'; ctx.fillRect(lx - 22, 30, 44, 16);
+    ctx.fillStyle = '#333';
+    for (let i = 0; i < 4; i++) ctx.fillRect(lx - 18 + i * 10, 34, 6, 8);
+  }
+  // tiered stands
+  for (let tier = 0; tier < 3; tier++) {
+    ctx.fillStyle = ['#232a3d', '#1c2333', '#171d2b'][tier];
+    ctx.fillRect(0, 42 + tier * 36, W, 36);
+  }
+  ctx.fillStyle = '#ffd94d'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
+  ctx.fillText('★ NEON DOME ★', W / 2, 28);
+  // crowd dot-matrix: waves when the crowd is loud (goals)
+  const wave = state.crowd > 0.55 ? (state.crowd - 0.55) * 14 : 0;
+  for (const d of CROWD) {
+    const dy = wave ? Math.sin(nowMs / 260 + d.x * 0.02 + d.ph) * wave : 0;
+    ctx.fillStyle = d.c;
+    ctx.fillRect(d.x, d.y + dy, 4, 4);
+  }
+  // side stands (triangles left/right of the trapezoid pitch)
+  ctx.fillStyle = '#0d2b18';
+  ctx.beginPath(); ctx.moveTo(0, HORIZON - 2); ctx.lineTo(222, 158); ctx.lineTo(12, 592); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(W, HORIZON - 2); ctx.lineTo(W - 222, 158); ctx.lineTo(W - 12, 592); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  for (const d of SIDE_DOTS) {
+    const dy = wave ? Math.sin(nowMs / 260 + d.x * 0.02 + d.ph) * wave * 0.6 : 0;
+    ctx.fillStyle = d.c;
+    ctx.fillRect(d.x, d.y + dy, 4, 4);
+  }
+}
+
+function drawPitch() {
+  // striped grass, trapezoid
   for (let i = 0; i < 12; i++) {
     ctx.fillStyle = i % 2 ? '#2a7d40' : '#319149';
-    ctx.fillRect(i * 80, 0, 80, H);
-  }
-  // crowd dots around the edge (density scales with crowd noise)
-  const nDots = 120 + Math.round(state.crowd * 120);
-  for (let i = 0; i < nDots; i++) {
-    const x = (i * 97) % W, y = (i < nDots / 2) ? 4 : H - 4;
-    ctx.fillStyle = ['#ff5a5a', '#ffd94d', '#4da3ff', '#fff', '#7CFC00'][i % 5];
-    ctx.fillRect(x, y, 4, 4);
+    poly([[i * 80, 0], [(i + 1) * 80, 0], [(i + 1) * 80, H], [i * 80, H]], true);
+    ctx.fill();
   }
   // pitch lines
   ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
-  ctx.strokeRect(14, 14, W - 28, H - 28);
-  ctx.beginPath(); ctx.moveTo(W / 2, 14); ctx.lineTo(W / 2, H - 14); ctx.stroke();
-  ctx.beginPath(); ctx.arc(W / 2, H / 2, 70, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(W / 2, H / 2, 4, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+  poly([[14, 14], [W - 14, 14], [W - 14, H - 14], [14, H - 14]], true); ctx.stroke();
+  linePts([[W / 2, 14], [W / 2, H - 14]]);
+  poly(circlePts(W / 2, H / 2, 70, 36), true); ctx.stroke();
+  const cc = proj(W / 2, H / 2);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cc[0], cc[1], 4 * pscale(H / 2), 0, Math.PI * 2); ctx.fill();
   // penalty boxes + arcs, six-yard boxes, penalty spots
-  ctx.strokeRect(14, H / 2 - 130, 120, 260); ctx.strokeRect(W - 134, H / 2 - 130, 120, 260);
-  ctx.strokeRect(14, H / 2 - 70, 48, 140); ctx.strokeRect(W - 62, H / 2 - 70, 48, 140);
-  ctx.beginPath(); ctx.arc(14 + 96, H / 2, 70, -Math.PI / 3.2, Math.PI / 3.2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(W - 14 - 96, H / 2, 70, Math.PI - Math.PI / 3.2, Math.PI + Math.PI / 3.2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(14 + 96, H / 2, 4, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(W - 14 - 96, H / 2, 4, 0, Math.PI * 2); ctx.fill();
+  poly([[14, H / 2 - 130], [134, H / 2 - 130], [134, H / 2 + 130], [14, H / 2 + 130]], true); ctx.stroke();
+  poly([[W - 134, H / 2 - 130], [W - 14, H / 2 - 130], [W - 14, H / 2 + 130], [W - 134, H / 2 + 130]], true); ctx.stroke();
+  poly([[14, H / 2 - 70], [62, H / 2 - 70], [62, H / 2 + 70], [14, H / 2 + 70]], true); ctx.stroke();
+  poly([[W - 62, H / 2 - 70], [W - 14, H / 2 - 70], [W - 14, H / 2 + 70], [W - 62, H / 2 + 70]], true); ctx.stroke();
+  linePts(arcPts(14 + 96, H / 2, 70, -Math.PI / 3.2, Math.PI / 3.2, 20));
+  linePts(arcPts(W - 14 - 96, H / 2, 70, Math.PI - Math.PI / 3.2, Math.PI + Math.PI / 3.2, 20));
+  for (const sx of [14 + 96, W - 14 - 96]) {
+    const p = proj(sx, H / 2);
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], p[1], 4 * pscale(H / 2), 0, Math.PI * 2); ctx.fill();
+  }
   // corner arcs
   ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.arc(14, 14, 18, 0, Math.PI / 2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(W - 14, 14, 18, Math.PI / 2, Math.PI); ctx.stroke();
-  ctx.beginPath(); ctx.arc(14, H - 14, 18, -Math.PI / 2, 0); ctx.stroke();
-  ctx.beginPath(); ctx.arc(W - 14, H - 14, 18, Math.PI, Math.PI * 1.5); ctx.stroke();
+  linePts(arcPts(14, 14, 18, 0, Math.PI / 2, 10));
+  linePts(arcPts(W - 14, 14, 18, Math.PI / 2, Math.PI, 10));
+  linePts(arcPts(14, H - 14, 18, -Math.PI / 2, 0, 10));
+  linePts(arcPts(W - 14, H - 14, 18, Math.PI, Math.PI * 1.5, 10));
   ctx.lineWidth = 3;
-  // goals with nets
+  // goals with nets (projected quads)
   ctx.fillStyle = '#fff';
-  ctx.fillRect(0, H / 2 - GOAL_HALF, 14, GOAL_W);
-  ctx.fillRect(W - 14, H / 2 - GOAL_HALF, 14, GOAL_W);
+  poly([[0, H / 2 - GOAL_HALF], [14, H / 2 - GOAL_HALF], [14, H / 2 + GOAL_HALF], [0, H / 2 + GOAL_HALF]], true); ctx.fill();
+  poly([[W - 14, H / 2 - GOAL_HALF], [W, H / 2 - GOAL_HALF], [W, H / 2 + GOAL_HALF], [W - 14, H / 2 + GOAL_HALF]], true); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1;
   for (let gy = H / 2 - GOAL_HALF; gy <= H / 2 + GOAL_HALF; gy += 15) {
-    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(14, gy); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(W - 14, gy); ctx.lineTo(W, gy); ctx.stroke();
+    linePts([[0, gy], [14, gy]]);
+    linePts([[W - 14, gy], [W, gy]]);
   }
   for (let gx = 3; gx < 14; gx += 5) {
-    ctx.beginPath(); ctx.moveTo(gx, H / 2 - GOAL_HALF); ctx.lineTo(gx, H / 2 + GOAL_HALF); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(W - gx, H / 2 - GOAL_HALF); ctx.lineTo(W - gx, H / 2 + GOAL_HALF); ctx.stroke();
+    linePts([[gx, H / 2 - GOAL_HALF], [gx, H / 2 + GOAL_HALF]]);
+    linePts([[W - gx, H / 2 - GOAL_HALF], [W - gx, H / 2 + GOAL_HALF]]);
   }
   ctx.lineWidth = 3;
+}
+
+function drawShadow(x, y, r) {
+  const p = proj(x, y);
+  const s = pscale(y);
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.beginPath(); ctx.ellipse(p[0], p[1] + 8 * s, r * s, r * 0.45 * s, 0, 0, Math.PI * 2); ctx.fill();
+}
+
+function draw() {
+  camStep();
+  drawStands();
+  // broadcast camera transform (close-up on goals / penalties)
+  const fp = proj(cam.fx, cam.fy);
+  ctx.save();
+  ctx.translate(fp[0], fp[1]); ctx.scale(cam.zoom, cam.zoom); ctx.translate(-fp[0], -fp[1]);
+  drawPitch();
+  // sprint afterimages
+  for (const g of state.ghosts) {
+    const p = proj(g.x, g.y);
+    ctx.fillStyle = g.color;
+    ctx.globalAlpha = g.life * 0.3;
+    ctx.beginPath(); ctx.arc(p[0], p[1], 14 * pscale(g.y), 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
   // players (crimson first so azure draws on top)
   for (const p of [...crimson, ...azure]) drawPlayer(p);
   // control ring + stamina bar under controlled player
   if (state.phase === 'play' || state.phase === 'penalty') {
+    const cp = proj(controlled.x, controlled.y);
+    const s = pscale(controlled.y);
     ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(controlled.x, controlled.y, 20, 0, Math.PI * 2); ctx.stroke();
-    const sw = 40, sx = controlled.x - sw / 2, sy = controlled.y + 22;
+    ctx.beginPath(); ctx.arc(cp[0], cp[1], 20 * s, 0, Math.PI * 2); ctx.stroke();
+    const sw = 40 * s, sx = cp[0] - sw / 2, sy = cp[1] + 22 * s;
     ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(sx - 1, sy - 1, sw + 2, 7);
     ctx.fillStyle = controlled.stamina > 50 ? '#7CFC00' : controlled.stamina > 25 ? '#ffd94d' : '#ff5252';
     ctx.fillRect(sx, sy, sw * controlled.stamina / 100, 5);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 8px Arial'; ctx.textAlign = 'center';
-    ctx.fillText('STAMINA', controlled.x, sy + 15);
+    ctx.fillText('STAMINA', cp[0], sy + 15);
   }
   // pass-target indicator: dashed line from ball to mouse when you have the ball
   if (state.phase === 'play' && dist(controlled, ball) < 40) {
+    const bp = proj(ball.x, ball.y);
     ctx.strokeStyle = 'rgba(255,217,77,0.85)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
-    ctx.beginPath(); ctx.moveTo(ball.x, ball.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bp[0], bp[1]); ctx.lineTo(mouse.sx, mouse.sy); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#ffd94d'; ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffd94d'; ctx.beginPath(); ctx.arc(mouse.sx, mouse.sy, 4, 0, Math.PI * 2); ctx.fill();
   }
   // charge bar with power %
   if (charging) {
-    ctx.fillStyle = '#000'; ctx.fillRect(controlled.x - 25, controlled.y - 38, 50, 8);
+    const cp = proj(controlled.x, controlled.y);
+    const s = pscale(controlled.y);
+    ctx.fillStyle = '#000'; ctx.fillRect(cp[0] - 25 * s, cp[1] - 38 * s, 50 * s, 8);
     ctx.fillStyle = charge > 0.66 ? '#ff5252' : '#ffd94d';
-    ctx.fillRect(controlled.x - 24, controlled.y - 37, 48 * charge, 6);
+    ctx.fillRect(cp[0] - 24 * s, cp[1] - 37 * s, 48 * s * charge, 6);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'center';
-    ctx.fillText('POWER ' + Math.round(charge * 100) + '%', controlled.x, controlled.y - 42);
+    ctx.fillText('POWER ' + Math.round(charge * 100) + '%', cp[0], cp[1] - 42 * s);
   }
-  // ball
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+  // ball: trail (longer when the shot is harder), spin patch, shadow
+  const replaying = state.phase === 'goal' && state.replay && state.goalTimer >= 0.9;
+  let ballPos = { x: ball.x, y: ball.y };
+  if (replaying) {
+    const tr = state.replay.trail;
+    if (tr.length > 1) {
+      const idx = Math.min(tr.length - 1, Math.floor(state.replay.t * (tr.length - 1)));
+      ballPos = { x: tr[idx].x, y: tr[idx].y };
+      // dashed shot-trajectory arc up to the replay point
+      ctx.strokeStyle = 'rgba(255,217,77,0.9)'; ctx.lineWidth = 2.5; ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      for (let i = 0; i <= idx; i++) {
+        const p = proj(tr[i].x, tr[i].y);
+        if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+  } else {
+    const n = state.ballTrail.length;
+    for (let i = 0; i < n; i++) {
+      const tp = state.ballTrail[i];
+      const p = proj(tp.x, tp.y);
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.05 + 0.3 * i / Math.max(1, n)) + ')';
+      ctx.beginPath(); ctx.arc(p[0], p[1], ball.r * pscale(tp.y) * (0.4 + 0.5 * i / Math.max(1, n)), 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  drawShadow(ballPos.x, ballPos.y, ball.r);
+  const bp2 = proj(ballPos.x, ballPos.y);
+  const bs = pscale(ballPos.y);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bp2[0], bp2[1], ball.r * bs, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#222'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(ball.x, ball.y, 3.5, 0, Math.PI * 2); ctx.fill();
+  // spinning patch on the ball
+  ctx.fillStyle = '#222';
+  ctx.beginPath(); ctx.arc(bp2[0] + Math.cos(state.ballSpin) * 4 * bs, bp2[1] + Math.sin(state.ballSpin) * 4 * bs, 3.5 * bs, 0, Math.PI * 2); ctx.fill();
   // confetti
-  for (const c of state.confetti) { ctx.fillStyle = c.c; ctx.fillRect(c.x, c.y, 5, 5); }
+  for (const c of state.confetti) {
+    const p = proj(c.x, c.y);
+    ctx.fillStyle = c.c; ctx.fillRect(p[0], p[1], 5, 5);
+  }
+  ctx.restore();
   // paused
   if (state.paused && state.phase === 'play') {
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, H);
@@ -826,14 +1147,18 @@ function draw() {
   drawRadar();
 }
 function drawPlayer(p) {
-  ctx.beginPath(); ctx.arc(p.x, p.y, 14, 0, Math.PI * 2);
+  drawShadow(p.x, p.y, 14);
+  const s = pscale(p.y);
+  const pt = proj(p.x, p.y);
+  ctx.beginPath(); ctx.arc(pt[0], pt[1], 14 * s, 0, Math.PI * 2);
   ctx.fillStyle = p.color; ctx.fill();
   ctx.strokeStyle = p.role === 'GK' ? '#ffd94d' : 'rgba(0,0,0,0.5)'; ctx.lineWidth = 2.5; ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(String(p.num), p.x, p.y + 0.5);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.max(8, Math.round(11 * s)) + 'px Arial';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(String(p.num), pt[0], pt[1] + 0.5);
   ctx.textBaseline = 'alphabetic';
-  ctx.font = '9px Arial'; ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  ctx.fillText(p.name.split(' ')[0], p.x, p.y + 24);
+  ctx.font = Math.max(7, Math.round(9 * s)) + 'px Arial'; ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.fillText(p.name.split(' ')[0], pt[0], pt[1] + 24 * s);
 }
 function drawRadar() {
   const sx = 170 / W, sy = 106 / H;
@@ -854,6 +1179,7 @@ function drawRadar() {
 
 let last = 0;
 function loop(ts) {
+  nowMs = ts;
   const dt = Math.min((ts - last) / 16.7, 4); last = ts;
   step(dt);
   draw();
@@ -870,6 +1196,13 @@ document.querySelectorAll('.optrow').forEach(row => {
   });
 });
 
+function canvasPoint(e) {
+  const r = cv.getBoundingClientRect();
+  const sx = (e.clientX - r.left) * W / r.width;
+  const sy = (e.clientY - r.top) * H / r.height;
+  const w = unproj(sx, sy);
+  return { sx, sy, x: w[0], y: w[1] };
+}
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
@@ -879,14 +1212,12 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 cv.addEventListener('mousemove', e => {
-  const r = cv.getBoundingClientRect();
-  mouse.x = (e.clientX - r.left) * W / r.width;
-  mouse.y = (e.clientY - r.top) * H / r.height;
+  const p = canvasPoint(e);
+  mouse.x = p.x; mouse.y = p.y; mouse.sx = p.sx; mouse.sy = p.sy;
 });
 cv.addEventListener('mousedown', e => {
-  const r = cv.getBoundingClientRect();
-  mouse.x = (e.clientX - r.left) * W / r.width;
-  mouse.y = (e.clientY - r.top) * H / r.height;
+  const p = canvasPoint(e);
+  mouse.x = p.x; mouse.y = p.y; mouse.sx = p.sx; mouse.sy = p.sy;
   mouse.clicked = true; mouse.down = true;
 });
 window.addEventListener('mouseup', () => { mouse.down = false; });
