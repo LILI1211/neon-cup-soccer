@@ -3,8 +3,9 @@
 // no library and no network request), and the program hands it in. It copies game/ and screenshots/
 // Entrypoint: run `node main.ts` (MAKEFUN_OUTPUT_DIR=out node main.ts to test locally); it copies
 // game/ and screenshots/ beside this file into /output and writes dossier.json there for the judge.
-// The game is Neon Cup Soccer v4: 4v4 arcade soccer with a pseudo-3D broadcast camera,
-// humanoid players (head, jersey with number, shorts, running legs),
+// The game is Neon Cup Soccer v5: 4v4 arcade soccer with a pseudo-3D broadcast camera,
+// humanoid players (head, jersey with number, shorts, running legs) and a humanoid
+// crowd in the stands,
 // Azure vs Crimson, 90-second match with a live scoreboard and clock, a result screen at
 // full time, goals, slow-mo replays, celebrations and a Golden Boot streak. The dossier is
 // the summary the judge reads, built with the vendored make.fun library.

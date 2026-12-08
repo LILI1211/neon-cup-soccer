@@ -46,14 +46,19 @@ under the floodlights.
 ## Broadcast presentation — pseudo-3D
 
 - **Tilted broadcast camera (~35–50°):** the pitch renders as a trapezoid — the far
-  end smaller, the near end full size — with tiered stands, a coloured crowd
-  dot-matrix, floodlight towers and an evening sky framing the scene. Game logic
+  end smaller, the near end full size — with tiered stands, a humanoid crowd,
+  floodlight towers and an evening sky framing the scene. Game logic
   still runs in flat coordinates; only the rendering is projected.
-- **Humanoid players (v4):** every player is a little person — head with hair,
-  team-colour jersey with the shirt number on the chest, shorts, and legs that
-  stride while running and plant when idle. Goalkeepers wear a distinct kit
-  (yellow for Azure, green for Crimson) so they read instantly. Sprinting
+- **Humanoid players (v4, bigger and clearer in v5):** every player is a little
+  person — head with hair, team-colour jersey with the shirt number on the chest,
+  shorts, and legs that stride while running and plant when idle. Goalkeepers wear
+  a distinct kit (yellow for Azure, green for Crimson) so they read instantly.
+  Players are 35% bigger with larger numbers and always-visible name labels, so
+  they read as people even in a small screenshot thumbnail. Sprinting
   players leave humanoid-shaped afterimages.
+- **Humanoid crowd (v5):** the stands are full of little seated spectators — head,
+  hair and coloured shirt each, in three tiered rows plus the side stands — not
+  dots. On goals they rise and throw their arms up in a wave across the stands.
 - **Soft shadows** under every player and the ball; the ball spins and leaves a
   motion trail that grows with shot power; sprinting players leave faint afterimages.
 - **Close-up camera:** on every goal and during penalties the camera cuts to a low
@@ -89,12 +94,21 @@ under the floodlights.
 ## The stadium
 
 Striped grass, full markings (centre circle + spot, penalty boxes and arcs,
-penalty spots, six-yard boxes, corner arcs), goal nets, crowd dots around the
-pitch that swell when a goal goes in, and fictional sponsor boards around the
-ground: NEON COLA, VOLT ENERGY, LUMEN TV, PIXEL AIR, ORBIT BANK.
+penalty spots, six-yard boxes, corner arcs), goal nets, humanoid spectators in
+the stands who rise and wave when a goal goes in, and fictional sponsor boards
+around the ground: NEON COLA, VOLT ENERGY, LUMEN TV, PIXEL AIR, ORBIT BANK.
 
 ## Playtest results (headless, Playwright bot)
 
+- **v5 playtest (headless Chrome via CDP, 25 checks, all passed):** the crowd is
+  humanoid spectators (186 in the top stands + 36 on the sides, each with head,
+  hair and coloured shirt; arms up in a wave on goals); players are 35% bigger
+  with larger numbers and names and read as little people even in a 250 px
+  thumbnail; the menu overlay is light enough that the stadium, players and
+  crowd show through behind it. Menu → kick-off → goals on both sides →
+  half-time → 2nd half → full time with trophy → penalty shootout to a
+  decision → R restart all verified, no page exceptions. Screenshots visually
+  inspected at full size and downscaled: players and crowd read as people, not dots.
 - **v4 playtest (headless Chrome via CDP, 21 checks, all passed):** humanoid
   players render as little people (head, jersey with number, shorts, striding
   legs); run-cycle animation advances while moving; goalkeepers wear distinct
