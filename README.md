@@ -4,8 +4,8 @@
 
 # Neon Cup Soccer — Make the Best Soccer Game
 
-A complete, original 4v4 top-down arcade soccer game built for the make.fun bounty
-“Make the best soccer game”
+A complete, original 4v4 arcade soccer game with a pseudo-3D broadcast camera,
+built for the make.fun bounty “Make the best soccer game”
 (https://make.fun/bounty/best-soccer-game-20261207-1600,
 $100, 50 places, ends Dec 8 2026 16:00 UTC).
 
@@ -43,7 +43,25 @@ under the floodlights.
 - Corners are taken when the ball crosses the goal line outside the goal mouth.
 - Score twice in a row for a **Golden Boot** streak cheer.
 
-## Broadcast presentation
+## Broadcast presentation — pseudo-3D
+
+- **Tilted broadcast camera (~35–50°):** the pitch renders as a trapezoid — the far
+  end smaller, the near end full size — with tiered stands, a coloured crowd
+  dot-matrix, floodlight towers and an evening sky framing the scene. Game logic
+  still runs in flat coordinates; only the rendering is projected.
+- **Soft shadows** under every player and the ball; the ball spins and leaves a
+  motion trail that grows with shot power; sprinting players leave faint afterimages.
+- **Close-up camera:** on every goal and during penalties the camera cuts to a low
+  close-up of the goal, then eases back to the broadcast view.
+- **0.35× slow-mo replay** after every goal, with a dashed shot-trajectory arc.
+- **Crowd reactions:** the stands do a wave on goals, with a live crowd-decibel meter;
+  winning the cup sets off confetti fireworks.
+- **Cup fixtures frame:** the menu shows the Neon Cup road to the final (quarter-finals,
+  semi-final — you are here — final), and full time points to the next fixture.
+- **Trophy ceremony:** winning the cup lifts the trophy with confetti, fireworks and
+  Man of the Match.
+
+## Broadcast presentation (v2)
 
 - Scoreboard with team badges, half indicator (1ST / 2ND HALF / PENALTIES)
   and a match clock in minutes (90' scale).
