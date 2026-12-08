@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Neon Cup Soccer — 90-Second Match</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0b1e13; font-family: "Segoe UI", Arial, sans-serif; color: #fff; }
+  #wrap { width: 1000px; max-width: 98vw; margin: 10px auto; text-align: center; }
+  h1 { font-size: 26px; letter-spacing: 2px; margin-bottom: 2px; }
+  h1 .blue { color: #4da3ff; } h1 .red { color: #ff5a5a; }
+  #sub { color: #9fd6ae; font-size: 13px; margin-bottom: 8px; }
+  #scorebar { display: flex; justify-content: center; align-items: center; gap: 18px;
+    background: #10291a; border: 2px solid #2c5a3c; border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; }
+  #scorebar .team { font-weight: bold; font-size: 20px; }
+  #scorebar .team.blue { color: #4da3ff; } #scorebar .team.red { color: #ff5a5a; }
+  #scorebar .score { font-size: 30px; font-weight: bold; background: #000; padding: 2px 16px; border-radius: 8px; }
+  #clock { font-size: 22px; font-weight: bold; background: #000; padding: 4px 12px; border-radius: 8px; }
+  #clock.low { color: #ffb020; }
+  #msg { min-height: 24px; font-size: 16px; font-weight: bold; color: #ffd94d; margin-bottom: 6px; }
+  canvas { background: #2e8b47; border: 3px solid #dfe8df; border-radius: 8px; display: block; margin: 0 auto; }
+  #controls { margin-top: 8px; font-size: 13px; color: #bfe6c8; line-height: 1.7; }
+  #controls b { color: #fff; }
+  button { font-size: 15px; padding: 6px 18px; margin: 6px 4px 0; border-radius: 8px; border: none;
+    background: #ffd94d; color: #20301f; font-weight: bold; cursor: pointer; }
+  button:hover { background: #ffe680; }
+  #overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: none;
+    align-items: center; justify-content: center; flex-direction: column;
+    background: rgba(0,0,0,0.55); border-radius: 8px; }
+  #overlay h2 { font-size: 44px; margin-bottom: 8px; }
+  #overlay p { font-size: 20px; margin-bottom: 6px; }
+  #stage { position: relative; width: 960px; max-width: 96vw; margin: 0 auto; }
+  canvas { width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>⚽ NEON CUP <span class="blue">AZURE</span> vs <span class="red">CRIMSON</span></h1>
+  <div id="sub">90-second match &bull; First to the final whistle wins &bull; You are AZURE (blue)</div>
+  <div id="scorebar">
+    <span class="team blue">AZURE</span>
+    <span class="score" id="score">0 – 0</span>
+    <span class="team red">CRIMSON</span>
+    <span id="clock">01:30</span>
+  </div>
+  <div id="msg">Kick off! Chase the ball — you control the blue player with the ring.</div>
+  <div id="stage">
+    <canvas id="game" width="960" height="600"></canvas>
+    <div id="overlay">
+      <h2 id="ovTitle">FULL TIME</h2>
+      <p id="ovScore">0 – 0</p>
+      <p id="ovText"></p>
+      <button id="againBtn">Play Again (R)</button>
+    </div>
+  </div>
+  <div id="controls">
+    <b>WASD / Arrow keys</b> move &nbsp;•&nbsp; <b>Space</b> shoot at goal (hold for power) &nbsp;•&nbsp;
+    <b>Shift</b> sprint &nbsp;•&nbsp; <b>Click</b> pass toward the click / shoot if close to goal<br>
+    <b>P</b> pause &nbsp;•&nbsp; <b>R</b> restart match &nbsp;•&nbsp; Goalkeeper auto-saves. Streak: score twice in a row for a <b>Golden Boot</b> bonus cheer!
+  </div>
+  <button id="startBtn">Kick Off</button>
+  <button id="restartBtn">Restart Match</button>
+</div>
+<script>
+"use strict";
+/* Neon Cup Soccer — original 4v4 top-down arcade soccer. No external assets. */
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+const W = 960, H = 600;
+const GOAL_W = 150, GOAL_HALF = GOAL_W / 2, GOAL_DEPTH = 26;
+const MATCH_LEN = 90; // seconds
+const $ = id => document.getElementById(id);
+
+const state = {
+  phase: 'ready', // ready | play | goal | over
+  time: MATCH_LEN,
+  score: [0, 0], // [azure, crimson]
+  shots: [0, 0],
+  streak: 0, // azure consecutive goals
+  paused: false,
+  goalTimer: 0,
+  confetti: [],
+  lastTouch: -1,
+  started: false,
+};
+
+const ball = { x: W/2, y: H/2, vx: 0, vy: 0, r: 9 };
+const keys = {};
+let mouse = { x: W/2, y: H/2, clicked: false, down: false };
+let charge = 0, charging = false;
+
+function makeTeam(team, color, dir) {
+  // 4 players: GK + 3 outfield. dir: +1 attacks right, -1 attacks left.
+  const base = dir > 0 ? 120 : W - 120;
+  const players = [
+    { team, color, role: 'GK',  x: base + (dir>0?-30:30), y: H/2, vx:0, vy:0, speed: team === 0 ? 3.6 : 3.5, home:{x: base + (dir>0?-30:30), y: H/2} },
+    { team, color, role: 'DF',  x: base + dir*90,  y: H/2 - 130, vx:0, vy:0, speed: team === 0 ? 3.1 : 3.1, home:{x: base + dir*90,  y: H/2 - 130} },
+    { team, color, role: 'MF',  x: base + dir*190, y: H/2 + 120, vx:0, vy:0, speed: team === 0 ? 3.2 : 3.3, home:{x: base + dir*190, y: H/2 + 120} },
+    { team, color, role: 'FW',  x: base + dir*300, y: H/2 - 40,  vx:0, vy:0, speed: team === 0 ? 3.4 : 3.5, home:{x: base + dir*300, y: H/2 - 40} },
+  ];
+  return players;
+}
+let azure = makeTeam(0, '#3f8cff', +1);
+let crimson = makeTeam(1, '#ff5252', -1);
+let controlled = azure[3]; // forward at kickoff
+
+function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function resetPositions(kickoffTeam) {
+  azure = makeTeam(0, '#3f8cff', +1);
+  crimson = makeTeam(1, '#ff5252', -1);
+  controlled = azure[3];
+  ball.x = W/2; ball.y = H/2; ball.vx = 0; ball.vy = 0;
+  if (kickoffTeam === 0) { ball.x = W/2 - 24; } else { ball.x = W/2 + 24; }
+}
+
+function startMatch() {
+  state.score = [0, 0]; state.shots = [0, 0]; state.time = MATCH_LEN;
+  state.streak = 0; state.phase = 'play'; state.started = true; state.confetti = [];
+  $('overlay').style.display = 'none';
+  $('startBtn').textContent = 'Kick Off';
+  resetPositions(0);
+  setMsg('Kick off! Chase the ball — you control the blue player with the ring.');
+  updateScore();
+}
+function setMsg(t) { $('msg').textContent = t; }
+function updateScore() {
+  $('score').textContent = state.score[0] + ' – ' + state.score[1];
+  const t = Math.max(0, Math.ceil(state.time));
+  $('clock').textContent = '0' + Math.floor(t/60) + ':' + String(t%60).padStart(2,'0');
+  $('clock').classList.toggle('low', state.time <= 15 && state.phase === 'play');
+}
+
+function nearestToBall(team) {
+  let best = null, bd = 1e9;
+  for (const p of team) { if (p.role === 'GK') continue; const d = dist(p, ball); if (d < bd) { bd = d; best = p; } }
+  return best;
+}
+
+function moveToward(p, tx, ty, speed, dt) {
+  const d = Math.hypot(tx - p.x, ty - p.y);
+  if (d < 2) return;
+  const s = Math.min(speed, d / dt * 0.016);
+  p.vx = (tx - p.x) / d * s; p.vy = (ty - p.y) / d * s;
+  p.x += p.vx * dt; p.y += p.vy * dt;
+}
+function holdHome(p, dt, wobble) {
+  const tx = p.home.x + (wobble ? Math.sin(Date.now()/900 + p.home.y) * 8 : 0);
+  const ty = p.home.y;
+  const d = dist(p, {x: tx, y: ty});
+  if (d > 6) moveToward(p, tx, ty, p.speed * 0.7, dt);
+  else { p.vx = 0; p.vy = 0; }
+}
+
+function kickBall(p, power, angle) {
+  ball.vx = Math.cos(angle) * power;
+  ball.vy = Math.sin(angle) * power;
+  state.lastTouch = p.team;
+  if (p.team === 0 && Math.abs(ball.x - (W - 40)) < 420) state.shots[0]++;
+  if (p.team === 1 && Math.abs(ball.x - 40) < 420) state.shots[1]++;
+}
+
+function aiAct(p, dt) {
+  const team = p.team === 0 ? azure : crimson;
+  const foeGoalX = p.team === 0 ? W - 14 : 14;
+  const ownGoalX = p.team === 0 ? 14 : W - 14;
+  const dBall = dist(p, ball);
+  if (p.role === 'GK') {
+    // track ball vertically, stay near goal line, dive at close balls
+    const tx = ownGoalX + (p.team === 0 ? 26 : -26);
+    const ty = clamp(ball.y, H/2 - GOAL_HALF + 10, H/2 + GOAL_HALF - 10);
+    moveToward(p, tx, ty, p.speed, dt);
+    if (dBall < (p.team === 0 ? 26 : 30)) { // clear it upfield
+      const ang = Math.atan2((p.team===0? H/2-160 : H/2+160) - ball.y, (W/2 + (p.team===0?120:-120)) - ball.x);
+      kickBall(p, 10 + Math.random()*2, ang);
+    }
+    return;
+  }
+  const closest = nearestToBall(team);
+  const ballComing = (p.team === 0 && ball.vx < -1) || (p.team === 1 && ball.vx > 1);
+  if (closest === p || (dBall < 90 && !ballComing)) {
+    // chase the ball
+    moveToward(p, ball.x, ball.y, p.speed * 1.05, dt);
+    if (dBall < 24) {
+      // shoot only from range, otherwise pass upfield.
+      // Azure AI teammates are keener shooters than Crimson's.
+      const distGoal = Math.abs(foeGoalX - ball.x);
+      const shootProb = p.team === 0 ? 0.5 : 0.55;
+      const shootRange = p.team === 0 ? 380 : 380;
+      const r = Math.random();
+      if (r < shootProb && distGoal < shootRange) {
+        const ang = Math.atan2(H/2 + (Math.random()*90-45) - ball.y, foeGoalX - ball.x);
+        kickBall(p, 7.5 + Math.random()*2.5, ang);
+      } else {
+        const mate = team[(Math.random()*3)|0];
+        const ang = Math.atan2(mate.y - ball.y, mate.x - ball.x);
+        kickBall(p, 6, ang);
+      }
+    }
+  } else {
+    // hold a shifted formation spot, drifting toward the ball's side
+    const shift = clamp((ball.x - W/2) * 0.25, -90, 90) * (p.team === 0 ? 1 : 1);
+    const tx = clamp(p.home.x + shift, 50, W-50);
+    const ty = clamp(p.home.y + (ball.y - H/2) * 0.2, 60, H-60);
+    if (dist(p, {x: tx, y: ty}) > 8) moveToward(p, tx, ty, p.speed * 0.85, dt);
+    else { p.vx = 0; p.vy = 0; }
+  }
+}
+
+function playerControl(dt) {
+  const p = controlled;
+  let mx = 0, my = 0;
+  if (keys['arrowup'] || keys['w']) my -= 1;
+  if (keys['arrowdown'] || keys['s']) my += 1;
+  if (keys['arrowleft'] || keys['a']) mx -= 1;
+  if (keys['arrowright'] || keys['d']) mx += 1;
+  const sprint = keys['shift'] ? 1.45 : 1;
+  const sp = p.speed * 1.15 * sprint;
+  if (mx || my) {
+    const l = Math.hypot(mx, my);
+    p.vx = mx/l*sp; p.vy = my/l*sp;
+    p.x += p.vx*dt; p.y += p.vy*dt;
+  } else { p.vx = 0; p.vy = 0; }
+  p.x = clamp(p.x, 24, W-24); p.y = clamp(p.y, 24, H-24);
+  // auto-switch control to closest blue outfield player to the ball
+  const best = nearestToBall(azure);
+  if (best && best !== controlled && dist(best, ball) < dist(controlled, ball) - 30) controlled = best;
+  // dribble: ball sticks to controlled player when close and slow
+  const d = dist(p, ball);
+  if (d < 30 && Math.hypot(ball.vx, ball.vy) < 5) {
+    const ang = Math.atan2(p.vy, p.vx);
+    const push = (mx || my) ? 1 : 0;
+    ball.x = p.x + Math.cos(mx||my ? ang : 0) * 20 * (push ? 1 : 0.4);
+    ball.y = p.y + Math.sin(mx||my ? ang : 0) * 20 * (push ? 1 : 0.4);
+    ball.vx = p.vx * 0.9; ball.vy = p.vy * 0.9;
+  }
+  // shoot with Space (hold to charge)
+  if (keys[' '] && d < 30 && !charging) { charging = true; charge = 0; }
+  if (charging) {
+    charge = Math.min(charge + dt * 1.6, 1);
+    if (!keys[' ']) {
+      const ang = Math.atan2(H/2 + (Math.random()*60-30) - ball.y, (W-14) - ball.x);
+      kickBall(p, 7 + charge * 7, ang);
+      state.shots[0]++;
+      charging = false; charge = 0;
+    }
+  }
+  // click: pass toward click, or shoot if in attacking third
+  if (mouse.clicked) {
+    mouse.clicked = false;
+    if (d < 34) {
+      const inAttack = ball.x > W * 0.62;
+      const ang = inAttack
+        ? Math.atan2(H/2 + (Math.random()*70-35) - ball.y, (W-14) - ball.x)
+        : Math.atan2(mouse.y - ball.y, mouse.x - ball.x);
+      kickBall(p, inAttack ? 11 : 7.5, ang);
+      if (inAttack) state.shots[0]++;
+    }
+  }
+}
+
+function physics(dt) {
+  ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+  ball.vx *= Math.pow(0.985, dt); ball.vy *= Math.pow(0.985, dt);
+  if (Math.hypot(ball.vx, ball.vy) < 0.15) { ball.vx = 0; ball.vy = 0; }
+  // top/bottom walls
+  if (ball.y < 12) { ball.y = 12; ball.vy = Math.abs(ball.vy) * 0.7; }
+  if (ball.y > H - 12) { ball.y = H - 12; ball.vy = -Math.abs(ball.vy) * 0.7; }
+  // left/right: goal mouth lets ball in, otherwise bounce.
+  // Ball in the LEFT goal = Crimson scored (they attack left);
+  // ball in the RIGHT goal = Azure scored (they attack right).
+  const inMouth = Math.abs(ball.y - H/2) < GOAL_HALF;
+  if (ball.x < 12) {
+    if (inMouth && ball.x < -6) goalScored(1);
+    else if (!inMouth) { ball.x = 12; ball.vx = Math.abs(ball.vx) * 0.7; }
+  }
+  if (ball.x > W - 12) {
+    if (inMouth && ball.x > W + 6) goalScored(0);
+    else if (!inMouth) { ball.x = W - 12; ball.vx = -Math.abs(ball.vx) * 0.7; }
+  }
+  // keep players in bounds
+  for (const p of [...azure, ...crimson]) {
+    p.x = clamp(p.x, 22, W-22); p.y = clamp(p.y, 22, H-22);
+  }
+  // ball-player collisions (soft push)
+  for (const p of [...azure, ...crimson]) {
+    const d = dist(p, ball);
+    if (d < 24 && d > 0.1) {
+      const push = (24 - d) * 0.35;
+      const nx = (ball.x - p.x)/d, ny = (ball.y - p.y)/d;
+      ball.x += nx * push; ball.y += ny * push;
+      ball.vx += nx * 0.6 + p.vx * 0.25; ball.vy += ny * 0.6 + p.vy * 0.25;
+    }
+  }
+}
+
+function goalScored(side) { // side 0 = azure scored (right goal), 1 = crimson scored
+  if (state.phase !== 'play') return;
+  state.phase = 'goal';
+  state.goalTimer = 0;
+  state.score[side]++;
+  if (side === 0) {
+    state.streak++;
+    setMsg(state.streak >= 2 ? '⚽ GOAL! Azure again — Golden Boot streak x' + state.streak + '!' : '⚽ GOAL! Azure scores!');
+    burstConfetti(ball.x, ball.y, '#3f8cff');
+  } else {
+    state.streak = 0;
+    setMsg('⚽ Goal for Crimson… shake it off, kick off again!');
+    burstConfetti(ball.x, ball.y, '#ff5252');
+  }
+  beep(side === 0 ? 880 : 440);
+  updateScore();
+}
+function burstConfetti(x, y, color) {
+  for (let i = 0; i < 90; i++) {
+    state.confetti.push({ x, y, vx: (Math.random()-0.5)*9, vy: (Math.random()-0.7)*9,
+      c: [color, '#ffd94d', '#ffffff', '#7CFC00'][i%4], life: 1 });
+  }
+}
+function beep(freq) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ac = new AC();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = freq; o.type = 'sine';
+    g.gain.setValueAtTime(0.12, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.35);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.4);
+  } catch (e) {}
+}
+
+function endMatch() {
+  state.phase = 'over';
+  const [a, b] = state.score;
+  $('ovTitle').textContent = 'FULL TIME';
+  $('ovScore').textContent = 'Azure ' + a + ' – ' + b + ' Crimson';
+  $('ovText').textContent = a > b ? '🏆 Azure wins the Neon Cup!' : a < b ? 'Crimson takes it this time. Rematch?' : 'A hard-fought draw!';
+  $('overlay').style.display = 'flex';
+  setMsg(a > b ? '🏆 Azure wins!' : a < b ? 'Crimson wins — hit R for a rematch.' : 'Draw! Hit R for a rematch.');
+  beep(660);
+}
+
+function step(dt) {
+  // Substep large frames so the clock tracks wall time even when frames are
+  // sparse (throttled headless), without letting the ball tunnel through walls.
+  if (dt > 2) { stepOnce(dt / 2); stepOnce(dt / 2); }
+  else stepOnce(dt);
+}
+function stepOnce(dt) {
+  if (state.phase === 'goal') {
+    state.goalTimer += dt / 60;
+    updateConfetti(dt);
+    if (state.goalTimer > 2.2) {
+      if (state.time <= 0) { endMatch(); return; }
+      state.phase = 'play';
+      resetPositions(state.score[0] > state.score[1] ? 1 : 0);
+      setMsg('Kick off — ' + $('score').textContent);
+    }
+    return;
+  }
+  if (state.phase !== 'play' || state.paused) return;
+  state.time -= dt / 60;
+  if (state.time <= 0) {
+    state.time = 0;
+    if (Math.hypot(ball.vx, ball.vy) < 0.5 && !nearGoal()) { endMatch(); return; }
+    // let the final attack finish for up to 3s
+    state.time = -Math.min(3, Math.abs(state.time) + dt/60);
+    if (state.time <= -3) { endMatch(); return; }
+  }
+  playerControl(dt);
+  for (const p of azure) if (p !== controlled) aiAct(p, dt);
+  for (const p of crimson) aiAct(p, dt);
+  physics(dt);
+  updateConfetti(dt);
+  updateScore();
+}
+function nearGoal() { return ball.x < 90 || ball.x > W - 90; }
+function updateConfetti(dt) {
+  for (const c of state.confetti) { c.x += c.vx*dt; c.y += c.vy*dt; c.vy += 0.25*dt; c.life -= dt*0.02; }
+  state.confetti = state.confetti.filter(c => c.life > 0 && c.y < H + 20);
+}
+
+function draw() {
+  // pitch stripes
+  for (let i = 0; i < 12; i++) {
+    ctx.fillStyle = i % 2 ? '#2a7d40' : '#319149';
+    ctx.fillRect(i * 80, 0, 80, H);
+  }
+  // lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
+  ctx.strokeRect(14, 14, W-28, H-28);
+  ctx.beginPath(); ctx.moveTo(W/2, 14); ctx.lineTo(W/2, H-14); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W/2, H/2, 70, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W/2, H/2, 4, 0, Math.PI*2); ctx.fillStyle = '#fff'; ctx.fill();
+  // penalty boxes
+  ctx.strokeRect(14, H/2-130, 120, 260); ctx.strokeRect(W-134, H/2-130, 120, 260);
+  ctx.strokeRect(14, H/2-70, 48, 140); ctx.strokeRect(W-62, H/2-70, 48, 140);
+  // goals
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, H/2-GOAL_HALF, 14, GOAL_W);
+  ctx.fillRect(W-14, H/2-GOAL_HALF, 14, GOAL_W);
+  ctx.fillStyle = '#e8e8e8';
+  ctx.fillRect(0, H/2-GOAL_HALF, 4, GOAL_W);
+  ctx.fillRect(W-4, H/2-GOAL_HALF, 4, GOAL_W);
+  // crowd dots around the edge
+  for (let i = 0; i < 120; i++) {
+    const x = (i * 97) % W, y = (i < 60) ? 4 : H - 4;
+    ctx.fillStyle = ['#ff5a5a','#ffd94d','#4da3ff','#fff','#7CFC00'][i % 5];
+    ctx.fillRect(x, y, 4, 4);
+  }
+  // players
+  for (const p of [...crimson, ...azure]) drawPlayer(p);
+  // control ring
+  if (state.phase === 'play') {
+    ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(controlled.x, controlled.y, 20, 0, Math.PI*2); ctx.stroke();
+  }
+  // charge bar
+  if (charging) {
+    ctx.fillStyle = '#000'; ctx.fillRect(controlled.x - 25, controlled.y - 34, 50, 8);
+    ctx.fillStyle = charge > 0.66 ? '#ff5252' : '#ffd94d';
+    ctx.fillRect(controlled.x - 24, controlled.y - 33, 48 * charge, 6);
+  }
+  // ball
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#222'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(ball.x, ball.y, 3.5, 0, Math.PI*2); ctx.fill();
+  // confetti
+  for (const c of state.confetti) { ctx.fillStyle = c.c; ctx.fillRect(c.x, c.y, 5, 5); }
+  // paused
+  if (state.paused && state.phase === 'play') {
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 40px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('PAUSED — press P to resume', W/2, H/2);
+  }
+}
+function drawPlayer(p) {
+  ctx.beginPath(); ctx.arc(p.x, p.y, 14, 0, Math.PI*2);
+  ctx.fillStyle = p.color; ctx.fill();
+  ctx.strokeStyle = p.role === 'GK' ? '#ffd94d' : 'rgba(0,0,0,0.5)'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(p.role, p.x, p.y + 0.5);
+  ctx.textBaseline = 'alphabetic';
+}
+
+let last = 0;
+function loop(ts) {
+  const dt = Math.min((ts - last) / 16.7, 4); last = ts;
+  step(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+  keys[k] = true;
+  if (k === 'p' && state.phase === 'play') { state.paused = !state.paused; setMsg(state.paused ? 'Paused.' : 'Back on!'); }
+  if (k === 'r') startMatch();
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+cv.addEventListener('mousemove', e => {
+  const r = cv.getBoundingClientRect();
+  mouse.x = (e.clientX - r.left) * W / r.width;
+  mouse.y = (e.clientY - r.top) * H / r.height;
+});
+cv.addEventListener('mousedown', e => {
+  const r = cv.getBoundingClientRect();
+  mouse.x = (e.clientX - r.left) * W / r.width;
+  mouse.y = (e.clientY - r.top) * H / r.height;
+  mouse.clicked = true; mouse.down = true;
+});
+window.addEventListener('mouseup', () => { mouse.down = false; });
+$('startBtn').addEventListener('click', startMatch);
+$('restartBtn').addEventListener('click', startMatch);
+$('againBtn').addEventListener('click', startMatch);
+updateScore();
+draw();
+
+// Test/debug hooks (used by headless playtests; harmless in play)
+window.__game = { state, ball, azure, crimson,
+  get controlled() { return controlled; },
+  start: startMatch,
+  setTime: s => { state.time = s; },
+  kickoff: () => resetPositions(0),
+};
+</script>
+</body>
+</html>
